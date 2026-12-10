@@ -1,0 +1,9 @@
+.env
+vendor/
+storage/logs/*
+storage/cache/*
+storage/sessions/*
+public/uploads/*
+!public/uploads/.gitkeep
+*.log
+.DS_Store

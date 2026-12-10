@@ -1,0 +1,14 @@
+{
+  "name": "ethio-venture/backend",
+  "description": "Backend API for Ethio Venture",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "EthioVenture\\": "app/"
+    }
+  }
+}

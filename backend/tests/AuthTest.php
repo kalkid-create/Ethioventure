@@ -1,0 +1,2 @@
+<?php
+// PHPUnit test stub.
