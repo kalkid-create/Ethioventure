@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Manage your Ethio Venture profile, account preferences, and security settings.">
+    <title>Profile Settings | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .settings-note { margin: 0 0 18px; }
+        .settings-stack { display: grid; gap: 18px; }
+        .settings-card { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+        .settings-card h2 { margin: 0 0 6px; color: var(--primary); font-size: 17px; }
+        .settings-card > p { margin: 0 0 18px; color: var(--text-secondary); font-size: 12px; }
+        .settings-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .settings-form-grid .form-group { margin: 0; }
+        .settings-card label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 12px; font-weight: 600; }
+        .settings-card input:not([type="checkbox"]), .settings-card select, .settings-card textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--border-dark); border-radius: var(--radius-md); background: var(--background); color: var(--text-secondary); font: inherit; }
+        .settings-card textarea { min-height: 90px; resize: vertical; }
+        .settings-card input:disabled, .settings-card select:disabled, .settings-card textarea:disabled { opacity: .8; }
+        .settings-save { margin-top: 16px; }
+        .preference-list { display: grid; gap: 12px; }
+        .preference-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .preference-row:last-child { border-bottom: 0; }
+        .preference-row span { color: var(--text-primary); font-size: 13px; }
+        .preference-row input { width: 18px; height: 18px; accent-color: var(--success); }
+        .settings-inline-note { color: var(--text-muted); font-size: 11px; }
+        @media (max-width: 600px) { .settings-card { padding: 17px; } .settings-form-grid { grid-template-columns: 1fr; } .settings-save { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link" href="../matching/index.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link active" href="settings.html" aria-current="page"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Profile settings</h1><p>Manage your account preferences and security.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="index.html" aria-label="View profile">EV</a></div></header>
+            <section class="admin-header" aria-labelledby="settings-heading"><div><h2 id="settings-heading">Account settings</h2><p>Review your personal details and preferences.</p></div><a class="btn btn-outline" href="index.html">View profile</a></section>
+            <div class="alert alert-info settings-note" role="status"><p>Saving profile, preference, notification, and security settings is unavailable because the current backend does not expose these endpoints. Controls are disabled to prevent unsaved changes.</p></div>
+            <div class="settings-stack">
+                <section class="settings-card" aria-labelledby="personal-settings-heading">
+                    <h2 id="personal-settings-heading">Personal information</h2><p>Update the details associated with your account.</p>
+                    <form>
+                        <div class="settings-form-grid">
+                            <div class="form-group"><label for="settings-name">Full name or organization</label><input id="settings-name" name="name" type="text" autocomplete="name" disabled></div>
+                            <div class="form-group"><label for="settings-email">Email address</label><input id="settings-email" name="email" type="email" autocomplete="email" disabled></div>
+                            <div class="form-group"><label for="settings-phone">Phone number</label><input id="settings-phone" name="phone" type="tel" autocomplete="tel" disabled></div>
+                            <div class="form-group"><label for="settings-location">Location</label><input id="settings-location" name="location" type="text" autocomplete="address-level2" disabled></div>
+                            <div class="form-group"><label for="settings-industry">Industry</label><input id="settings-industry" name="industry" type="text" disabled></div>
+                            <div class="form-group"><label for="settings-account-type">Account type</label><select id="settings-account-type" name="account_type" disabled><option value="">Not available</option><option value="startup">Startup</option><option value="investor">Investor</option></select></div>
+                        </div>
+                        <button class="btn btn-primary settings-save" type="button" disabled>Save personal information</button>
+                    </form>
+                </section>
+                <section class="settings-card" aria-labelledby="preferences-heading">
+                    <h2 id="preferences-heading">Account preferences</h2><p>Set your preferred language and regional display.</p>
+                    <form>
+                        <div class="settings-form-grid">
+                            <div class="form-group"><label for="settings-language">Language</label><select id="settings-language" name="language" disabled><option value="">Not available</option><option value="en">English</option><option value="am">Amharic</option></select></div>
+                            <div class="form-group"><label for="settings-timezone">Time zone</label><select id="settings-timezone" name="timezone" disabled><option value="">Not available</option><option value="Africa/Addis_Ababa">Africa/Addis_Ababa</option></select></div>
+                        </div>
+                        <button class="btn btn-primary settings-save" type="button" disabled>Save preferences</button>
+                    </form>
+                </section>
+                <section class="settings-card" aria-labelledby="notifications-settings-heading">
+                    <h2 id="notifications-settings-heading">Notification preferences</h2><p>Choose how you would like to receive account and network updates.</p>
+                    <form>
+                        <div class="preference-list">
+                            <label class="preference-row" for="email-notifications"><span>Email notifications</span><input id="email-notifications" name="email_notifications" type="checkbox" disabled></label>
+                            <label class="preference-row" for="match-notifications"><span>New match notifications</span><input id="match-notifications" name="match_notifications" type="checkbox" disabled></label>
+                            <label class="preference-row" for="message-notifications"><span>New message notifications</span><input id="message-notifications" name="message_notifications" type="checkbox" disabled></label>
+                        </div>
+                        <button class="btn btn-primary settings-save" type="button" disabled>Save notification preferences</button>
+                    </form>
+                </section>
+                <section class="settings-card" aria-labelledby="security-settings-heading">
+                    <h2 id="security-settings-heading">Password and security</h2><p>Manage your password and account security options.</p>
+                    <form>
+                        <div class="settings-form-grid">
+                            <div class="form-group"><label for="current-password">Current password</label><input id="current-password" name="current_password" type="password" autocomplete="current-password" disabled></div>
+                            <div class="form-group"><label for="new-password">New password</label><input id="new-password" name="new_password" type="password" autocomplete="new-password" disabled></div>
+                        </div>
+                        <p class="settings-inline-note">Password changes and additional security controls require a supported account settings endpoint.</p>
+                        <button class="btn btn-primary settings-save" type="button" disabled>Update password</button>
+                    </form>
+                </section>
+            </div>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

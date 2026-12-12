@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Manage files and documents associated with your Ethio Venture account.">
+    <title>Documents | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .documents-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: 20px; }
+        .documents-toolbar .admin-search { flex: 1 1 260px; }
+        .documents-toolbar label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 12px; }
+        .documents-toolbar select { min-width: 180px; }
+        .document-upload { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 18px; margin-bottom: 20px; border: 1px dashed var(--border-dark); border-radius: var(--radius-md); background: var(--surface); }
+        .document-upload label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 12px; font-weight: 600; }
+        .document-upload input { min-height: 42px; max-width: 100%; }
+        .document-note, .document-state { color: var(--text-secondary); font-size: 12px; }
+        .document-note { margin: 0 0 18px; }
+        .document-state { padding: 18px; }
+        @media (max-width: 600px) { .documents-toolbar select { width: 100%; } .document-upload > div { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link" href="../matching/index.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Documents</h1><p>Keep account and venture files together.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <section class="admin-header" aria-labelledby="documents-heading"><div><h2 id="documents-heading">Your documents</h2><p>Review files connected with your account and organization.</p></div></section>
+            <div class="alert alert-info document-note" role="status"><p>Document storage, upload, download, and deletion endpoints are not available in the current backend. File actions are disabled until those services are connected.</p></div>
+            <section class="admin-panel" aria-label="Document management">
+                <form class="document-upload">
+                    <div><label for="document-file">Upload a document</label><input id="document-file" name="document" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" disabled aria-describedby="upload-help"></div>
+                    <button class="btn btn-primary" type="button" disabled title="Document upload is not supported yet.">Upload document</button>
+                    <p class="document-note" id="upload-help">Supported file selection is shown for reference; uploads are unavailable until a document service is implemented.</p>
+                </form>
+                <div class="documents-toolbar">
+                    <div class="admin-search"><label for="document-search">Search documents</label><input id="document-search" type="search" placeholder="Search by document name" autocomplete="off"></div>
+                    <div><label for="document-type-filter">Document type</label><select class="admin-filter-select" id="document-type-filter"><option value="">All types</option><option value="pdf">PDF</option><option value="word">Word document</option><option value="spreadsheet">Spreadsheet</option><option value="presentation">Presentation</option><option value="image">Image</option><option value="other">Other</option></select></div>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <caption>Documents stored for this account</caption>
+                        <thead><tr><th scope="col">Document name</th><th scope="col">Type</th><th scope="col">Upload date</th><th scope="col">File size</th><th scope="col">Actions</th></tr></thead>
+                        <tbody data-document-results><tr><td class="document-state" colspan="5" role="status">Loading documents…</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="document-state" data-document-empty role="status" hidden>No documents are available.</p>
+                <p class="document-state" data-document-error role="alert" hidden></p>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (async function () {
+            const body = document.querySelector("[data-document-results]");
+            const empty = document.querySelector("[data-document-empty]");
+            const error = document.querySelector("[data-document-error]");
+            const search = document.querySelector("#document-search");
+            const typeFilter = document.querySelector("#document-type-filter");
+            let rows = [];
+            function applyFilters() {
+                const query = search.value.trim().toLowerCase();
+                let visibleRows = 0;
+                rows.forEach((row) => {
+                    const isVisible = row.dataset.searchText.includes(query) && (!typeFilter.value || row.dataset.type === typeFilter.value);
+                    row.hidden = !isVisible;
+                    if (isVisible) visibleRows += 1;
+                });
+                empty.hidden = visibleRows > 0;
+                if (visibleRows === 0) empty.textContent = query || typeFilter.value ? "No documents match these filters." : "No documents are available.";
+            }
+            function valueOf(record, keys) {
+                for (const key of keys) {
+                    const value = record[key];
+                    if (value !== undefined && value !== null && value !== "") return String(value);
+                }
+                return "Not provided";
+            }
+            function typeOf(record, name) {
+                const source = `${record.document_type || record.type || ""} ${name}`.toLowerCase();
+                if (source.includes("pdf")) return "pdf";
+                if (source.includes("doc")) return "word";
+                if (source.includes("xls") || source.includes("sheet")) return "spreadsheet";
+                if (source.includes("ppt") || source.includes("presentation")) return "presentation";
+                if (/\.(png|jpe?g|gif|webp)\b/.test(name.toLowerCase())) return "image";
+                return "other";
+            }
+            try {
+                const response = await window.EVApi.get("/documents");
+                const documents = response.documents || response.data?.documents || response.items || response.data?.items || response.data;
+                if (!Array.isArray(documents)) throw new Error("The document service returned an invalid response.");
+                if (documents.length === 0) {
+                    body.replaceChildren();
+                    empty.hidden = false;
+                    return;
+                }
+                body.replaceChildren();
+                documents.forEach((documentRecord) => {
+                    const name = valueOf(documentRecord, ["name", "file_name", "filename"]);
+                    const type = typeOf(documentRecord, name);
+                    const row = document.createElement("tr");
+                    row.dataset.type = type;
+                    row.dataset.searchText = `${name} ${documentRecord.document_type || documentRecord.type || ""}`.toLowerCase();
+                    [name, valueOf(documentRecord, ["document_type", "type", "mime_type"]), valueOf(documentRecord, ["uploaded_at", "created_at"]), valueOf(documentRecord, ["file_size", "size"])].forEach((value) => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                    const actionCell = document.createElement("td");
+                    const actions = document.createElement("div");
+                    actions.className = "admin-table-actions";
+                    ["Download", "Delete"].forEach((label) => {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "btn btn-outline btn-sm";
+                        button.textContent = label;
+                        button.disabled = true;
+                        button.title = "Document actions are not supported by the current backend.";
+                        actions.appendChild(button);
+                    });
+                    actionCell.appendChild(actions);
+                    row.appendChild(actionCell);
+                    body.appendChild(row);
+                    rows.push(row);
+                });
+                search.addEventListener("input", applyFilters);
+                typeFilter.addEventListener("change", applyFilters);
+            } catch (requestError) {
+                body.replaceChildren();
+                error.textContent = requestError.message || "Unable to load documents.";
+                error.hidden = false;
+            }
+        })();
+    </script>
+</body>
+</html>

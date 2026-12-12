@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Investor workspace dashboard for Ethio Venture.">
+    <title>Investor Dashboard | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/investor.css">
+    <link rel="stylesheet" href="../../assets/css/matching.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="investor-sidebar" data-dashboard-sidebar aria-label="Investor workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Investor workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link active" href="dashboard.html" aria-current="page"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor profile</span></a>
+                <a class="nav-link" href="explore-startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore startups</span></a>
+                <a class="nav-link" href="investments.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investments</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span><span class="notification-count" data-notification-count hidden></span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a>
+                <div class="sidebar-user">
+                    <span class="avatar avatar-sm" aria-hidden="true">EV</span>
+                    <div class="sidebar-user-info"><strong data-investor-name>Your name</strong><span>Investor account</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="investor-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Investor dashboard</h1>
+                    <p><span data-current-date></span></p>
+                </div>
+                <div class="topbar-actions">
+                    <a class="topbar-icon" href="../notifications/index.html" aria-label="Notifications">N<span class="notification-count" data-notification-count hidden></span></a>
+                    <a class="avatar avatar-sm" href="profile.html" aria-label="View investor profile">EV</a>
+                </div>
+            </header>
+
+            <section class="investor-welcome" aria-labelledby="investor-welcome-title">
+                <div>
+                    <p class="eyebrow">Your investment workspace</p>
+                    <h2 id="investor-welcome-title">Welcome, <span class="welcome-highlight" data-investor-name>investor</span></h2>
+                    <p>Review your portfolio, discover promising ventures, and keep your investment preferences up to date.</p>
+                </div>
+                <a class="btn btn-primary" href="explore-startups.html">Explore startups</a>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="investment-overview-title">
+                <div class="dashboard-section-header"><h2 id="investment-overview-title">Investment overview</h2><a href="investments.html">View investment history</a></div>
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">ETB</span><h3>Total invested</h3></div>
+                        <strong class="stat-value" data-stat="total_invested">Loading</strong>
+                        <span class="stat-change">Reported portfolio total</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">↗</span><h3>Available budget</h3></div>
+                        <strong class="stat-value" data-stat="available_budget">Loading</strong>
+                        <span class="stat-change">Available investment capacity</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">AI</span><h3>Recommended startups</h3></div>
+                        <strong class="stat-value" data-stat="recommended_startups">Loading</strong>
+                        <span class="stat-change">From your match service</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">★</span><h3>Saved startups</h3></div>
+                        <strong class="stat-value" data-stat="saved_startups">Loading</strong>
+                        <span class="stat-change">Saved-item data from your account</span>
+                    </article>
+                </div>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="dashboard-section" aria-labelledby="recommended-title">
+                    <div class="dashboard-section-header"><h2 id="recommended-title">Recommended startups</h2><a href="matches.html">View matches</a></div>
+                    <div class="dashboard-card" data-investor-matches aria-live="polite">
+                        <p role="status">Loading startup recommendations…</p>
+                    </div>
+                </section>
+                <section class="dashboard-section" aria-labelledby="capacity-title">
+                    <div class="dashboard-section-header"><h2 id="capacity-title">Investment capacity</h2></div>
+                    <div class="investment-capacity-card">
+                        <p>Available investment budget</p>
+                        <h2 data-stat="available_budget">Loading</h2>
+                        <span>Capacity is supplied by your investor account.</span>
+                    </div>
+                    <a class="btn btn-outline mt-4" href="profile.html">Review investment preferences</a>
+                </section>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="dashboard-section" aria-labelledby="investor-activity-title">
+                    <div class="dashboard-section-header"><h2 id="investor-activity-title">Recent activity</h2></div>
+                    <div class="dashboard-card activity-list" data-recent-activity aria-live="polite">
+                        <p role="status">Loading recent activity…</p>
+                    </div>
+                </section>
+                <section class="dashboard-section" aria-labelledby="saved-title">
+                    <div class="dashboard-section-header"><h2 id="saved-title">Saved startups</h2><a href="explore-startups.html">Explore startups</a></div>
+                    <div class="dashboard-card empty-state" role="status">
+                        <h3>Saved list unavailable</h3>
+                        <p>Saved-startup records are not exposed by the current investor page handler.</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="dashboard-section" aria-labelledby="investor-notifications-title">
+                <div class="dashboard-section-header"><h2 id="investor-notifications-title">Notifications</h2><a href="../notifications/index.html">Open notification center</a></div>
+                <div class="dashboard-card">
+                    <p><strong data-unread-notifications>—</strong> unread notifications</p>
+                    <p class="page-subtitle mt-2">Your notification count updates when account services are available.</p>
+                </div>
+            </section>
+
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/investor.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

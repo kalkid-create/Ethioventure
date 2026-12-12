@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="View your investor profile, investment interests, and capacity.">
+    <title>Investor Profile | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/investor.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="investor-sidebar" aria-label="Investor workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Investor workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link active" href="profile.html" aria-current="page"><span class="nav-icon" aria-hidden="true">02</span><span>Investor profile</span></a>
+                <a class="nav-link" href="explore-startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore startups</span></a>
+                <a class="nav-link" href="investments.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investments</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a></div>
+        </aside>
+        <main class="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="investor-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Investor profile</h1>
+                    <p>Your profile helps startups understand your investment focus.</p>
+                </div>
+                <div class="topbar-actions"><a class="btn btn-primary" href="edit-profile.html">Edit profile</a></div>
+            </header>
+
+            <section class="investor-profile-header" aria-labelledby="investor-profile-name">
+                <div class="investor-identity">
+                    <div class="investor-avatar"><img src="../../assets/images/logo/ethio-venture.png" data-investor-avatar alt="Investor profile"></div>
+                    <div class="investor-identity-info">
+                        <h2 id="investor-profile-name" data-investor-name>Your name</h2>
+                        <p><span data-investor-field="organization">Organization details load from your profile.</span></p>
+                    </div>
+                </div>
+                <div class="investor-profile-actions">
+                    <a class="btn btn-outline" href="edit-profile.html">Edit profile</a>
+                    <a class="btn btn-primary" href="explore-startups.html">Explore startups</a>
+                </div>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="investor-info-title">
+                <div class="dashboard-section-header"><h2 id="investor-info-title">Personal and organization information</h2></div>
+                <div class="dashboard-card">
+                    <dl class="investor-info-grid">
+                        <div class="investor-info-item"><dt>Name</dt><dd><strong data-investor-field="name">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Organization</dt><dd><strong data-investor-field="organization">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Location</dt><dd><strong data-investor-field="location">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Primary industry</dt><dd><strong data-investor-field="industry">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Website</dt><dd><strong data-investor-field="website">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Investment stage</dt><dd><strong data-investor-field="investment_stage">Loading…</strong></dd></div>
+                    </dl>
+                </div>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="investor-bio-title">
+                <div class="dashboard-section-header"><h2 id="investor-bio-title">Investment approach</h2></div>
+                <div class="dashboard-card"><p class="investor-description" data-investor-field="bio" aria-live="polite">Loading investor biography…</p></div>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="investor-interests-title">
+                <div class="dashboard-section-header"><h2 id="investor-interests-title">Industries and interests</h2></div>
+                <div class="dashboard-card"><p class="investor-description" data-investor-field="investment_interests" aria-live="polite">Loading investment interests…</p></div>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="capacity-profile-title">
+                <div class="dashboard-section-header"><h2 id="capacity-profile-title">Funding capacity</h2></div>
+                <div class="investment-capacity-card">
+                    <p>Typical investment range</p>
+                    <h2 data-investor-field="investment_range">Loading…</h2>
+                    <span>Amounts and currency are supplied by your investor profile.</span>
+                </div>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="investor-contact-title">
+                <div class="dashboard-section-header"><h2 id="investor-contact-title">Contact information</h2></div>
+                <div class="dashboard-card">
+                    <p>Update your registered email and phone in <a class="text-green" href="edit-profile.html">Edit profile</a>.</p>
+                    <p class="page-subtitle mt-2">Account contact details are managed by your profile service.</p>
+                </div>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/investor.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

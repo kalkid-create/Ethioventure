@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Review startup matches, compatibility factors, and match explanations.">
+    <title>Startup Matches | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/investor.css">
+    <link rel="stylesheet" href="../../assets/css/matching.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --border-color: var(--border); --background-light: var(--surface-light); --success-light: var(--secondary-light); }
+        .matching-card { padding: 22px; margin-bottom: 18px; background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+        .matching-card h3 { margin-bottom: 8px; color: var(--text-primary); font-size: 16px; }
+        .matching-card p { margin: 8px 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+        .matching-card strong { display: block; margin-top: 12px; color: var(--success); }
+        .matching-card .match-progress { height: 8px; margin-top: 8px; overflow: hidden; background: var(--surface-light); border-radius: var(--radius-full); }
+        .matching-card .match-progress-bar { height: 100%; background: var(--info); border-radius: inherit; }
+        .matching-card-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+        .matching-card-actions > button:not(.btn) { min-height: 36px; padding: 7px 12px; border-radius: var(--radius-md); background: var(--primary); color: var(--text-white); font-size: 12px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="investor-sidebar" data-dashboard-sidebar aria-label="Investor workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Investor workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor profile</span></a>
+                <a class="nav-link" href="explore-startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore startups</span></a>
+                <a class="nav-link" href="investments.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investments</span></a>
+                <a class="nav-link active" href="matches.html" aria-current="page"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a></div>
+        </aside>
+        <main class="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="investor-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Startup matches</h1>
+                    <p>Compare recommended ventures against your investment interests.</p>
+                </div>
+                <div class="topbar-actions"><a class="btn btn-outline" href="explore-startups.html">Explore startups</a></div>
+            </header>
+
+            <section class="matching-overview" aria-label="Match overview">
+                <article class="matching-overview-card"><h2>Available matches</h2><strong data-matching-stat="total">—</strong><span>From the matching service</span></article>
+                <article class="matching-overview-card"><h2>Strong matches</h2><strong data-matching-stat="excellent">—</strong><span>Match score of 85% or higher</span></article>
+                <article class="matching-overview-card"><h2>Average score</h2><strong data-matching-stat="average">—</strong><span>Across returned recommendations</span></article>
+            </section>
+
+            <div class="matching-layout">
+                <aside class="matching-filters" aria-labelledby="startup-match-filter-heading">
+                    <div class="matching-filters-header"><h2 id="startup-match-filter-heading">Refine matches</h2></div>
+                    <div class="matching-filter-group">
+                        <label for="startup-match-industry">Industry</label>
+                        <select id="startup-match-industry" data-match-filter="industry">
+                            <option value="">All industries</option><option value="agriculture">Agriculture</option><option value="climate-energy">Climate and energy</option><option value="education">Education</option><option value="finance">Financial services</option><option value="healthcare">Healthcare</option><option value="technology">Technology</option>
+                        </select>
+                    </div>
+                    <div class="matching-filter-group">
+                        <label for="startup-match-stage">Funding stage</label>
+                        <select id="startup-match-stage" data-match-filter="fundingStage">
+                            <option value="">All stages</option><option value="pre-seed">Pre-seed</option><option value="seed">Seed</option><option value="series-a">Series A</option><option value="growth">Growth</option>
+                        </select>
+                    </div>
+                    <div class="matching-filter-group">
+                        <label for="startup-match-location">Location</label>
+                        <input id="startup-match-location" type="search" data-match-filter="location" placeholder="City or region">
+                    </div>
+                    <div class="matching-filter-group">
+                        <label for="startup-match-score">Minimum match score</label>
+                        <input id="startup-match-score" type="range" min="0" max="100" step="5" value="0" data-match-filter="minScore">
+                        <div class="matching-range-value"><span>0%</span><span>100%</span></div>
+                    </div>
+                </aside>
+
+                <section class="matching-results" aria-labelledby="startup-match-results-heading">
+                    <header class="matching-results-header">
+                        <div><h2 id="startup-match-results-heading">Recommended startups</h2><p>Scores and explanations are provided by the matching service.</p></div>
+                        <button class="btn btn-outline" type="button" data-refresh-matches>Refresh matches</button>
+                    </header>
+                    <div data-matching-list aria-live="polite">
+                        <p class="matching-empty-state" role="status">Loading startup matches…</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="compatibility-section mt-6" aria-labelledby="startup-compatibility-heading">
+                <h2 id="startup-compatibility-heading">Compatibility factors</h2>
+                <div class="match-details-grid">
+                    <article class="match-information-card"><h3>Industry compatibility</h3><p>Relates your preferred sectors to each startup's industry.</p></article>
+                    <article class="match-information-card"><h3>Funding compatibility</h3><p>Compares a venture's funding stage and goal with your investment range.</p></article>
+                    <article class="match-information-card"><h3>Location compatibility</h3><p>Considers geography when startup and investor location details are available.</p></article>
+                </div>
+            </section>
+
+            <section class="component-card mt-6" data-match-details role="dialog" aria-modal="true" aria-labelledby="startup-match-detail-title" hidden>
+                <header class="component-card-header">
+                    <h2 class="component-card-title" id="startup-match-detail-title" data-match-detail="name">Match details</h2>
+                    <button class="btn btn-outline btn-sm" type="button" data-close-match-details>Close details</button>
+                </header>
+                <div class="match-details-grid">
+                    <article class="match-information-card"><h3>Match explanation</h3><p data-match-detail="reason">Details load when you open a match.</p></article>
+                    <article class="match-information-card"><h3>Industry and location</h3><p>Industry: <span data-match-detail="industry">—</span></p><p>Location: <span data-match-detail="location">—</span></p></article>
+                    <article class="match-information-card"><h3>Funding fit</h3><p>Stage: <span data-match-detail="funding_stage">—</span></p><p>Funding goal: <span data-match-detail="funding_goal">—</span></p><p>Match score: <span data-match-detail="score">—</span></p></article>
+                </div>
+                <p class="page-subtitle">Investment interest actions require a startup identifier from the matching service.</p>
+                <button class="btn btn-primary mt-3" type="button" disabled aria-disabled="true" title="The current match renderer does not expose a startup identifier">Connect</button>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/investor.js"></script>
+    <script src="../../assets/js/matching.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (() => {
+            const list = document.querySelector("[data-matching-list]");
+            if (!list) return;
+            const decorate = () => {
+                list.querySelectorAll(".matching-card").forEach((card) => {
+                    if (card.querySelector(".matching-card-actions")) return;
+                    const detailsButton = card.querySelector("[data-match-id]");
+                    if (!detailsButton) return;
+                    const actions = document.createElement("div");
+                    actions.className = "matching-card-actions";
+                    actions.appendChild(detailsButton);
+                    const connectButton = document.createElement("button");
+                    connectButton.type = "button";
+                    connectButton.textContent = "Connect";
+                    connectButton.disabled = true;
+                    connectButton.setAttribute("aria-disabled", "true");
+                    connectButton.title = "The current match renderer does not expose a startup identifier.";
+                    actions.appendChild(connectButton);
+                    card.appendChild(actions);
+                });
+            };
+            new MutationObserver(decorate).observe(list, { childList: true });
+        })();
+    </script>
+</body>
+</html>

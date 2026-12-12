@@ -1,0 +1,141 @@
+
+/* =========================================
+   ETHIO VENTURE - RESPONSIVE DESIGN
+========================================= */
+
+/* Large tablets and small laptops */
+@media (max-width: 1200px) {
+    :root {
+        --container-width: 1000px;
+    }
+
+    .page-container {
+        padding: 28px;
+    }
+
+    .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tablets */
+@media (max-width: 992px) {
+    .container {
+        width: calc(100% - 40px);
+    }
+
+    .grid-3,
+    .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .page-container {
+        padding: 24px;
+    }
+
+    .section {
+        padding: 55px 0;
+    }
+}
+
+/* Mobile devices */
+@media (max-width: 768px) {
+    .container {
+        width: calc(100% - 32px);
+    }
+
+    .page-container {
+        padding: 20px 16px;
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .page-title {
+        font-size: 24px;
+    }
+
+    .section-heading h2 {
+        font-size: 25px;
+    }
+
+    .section {
+        padding: 45px 0;
+    }
+
+    .flex-between {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .btn {
+        max-width: 100%;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .table-wrapper table {
+        min-width: 600px;
+    }
+}
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+    .container {
+        width: calc(100% - 28px);
+    }
+
+    .page-container {
+        padding: 16px 12px;
+    }
+
+    .page-title {
+        font-size: 21px;
+    }
+
+    .page-subtitle {
+        font-size: 12px;
+    }
+
+    .card,
+    .component-card {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .btn {
+        min-height: 42px;
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+}
+
+/* Accessibility: reduce animation when requested */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

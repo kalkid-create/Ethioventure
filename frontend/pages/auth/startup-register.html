@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Register your startup with Ethio Venture to connect with investors and grow your business.">
+    <title>Startup Registration | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/auth.css">
+    <style>
+        :root {
+            --primary-color: var(--primary);
+            --white: var(--surface);
+            --border-color: var(--border);
+            --background-light: var(--surface-light);
+        }
+        .auth-message { display: none; padding: 12px 14px; border: 1px solid transparent; border-radius: var(--radius-md); font-size: 12px; line-height: 1.6; }
+        .auth-message.error { color: #a52834; background: #fdecec; border-color: #f5cccc; }
+        .auth-message.success { color: #087a4c; background: #e8f7f0; border-color: #c8ead9; }
+        .auth-input-wrapper input { padding-left: 14px; padding-right: 58px; }
+    </style>
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-container auth-wide" aria-labelledby="startup-heading">
+            <div class="auth-card">
+                <a class="auth-logo" href="../../index.html" aria-label="Ethio Venture home">
+                    <img src="../../assets/images/logo/ethio-venture.png" alt="Ethio Venture">
+                </a>
+                <header class="auth-heading">
+                    <h1 id="startup-heading">Register your startup</h1>
+                    <p>Introduce your business to a network of investors and partners.</p>
+                </header>
+
+                <form class="auth-form" data-auth="startup-register" data-success-redirect="login.html" novalidate>
+                    <input type="hidden" name="role" value="startup">
+                    <div data-form-message role="alert" aria-live="polite"></div>
+                    <div class="auth-form-grid">
+                        <div class="auth-form-group">
+                            <label for="startup-name">Startup name</label>
+                            <input id="startup-name" name="startupName" type="text" autocomplete="organization" minlength="2" maxlength="120" placeholder="Your company name" required>
+                            <small data-field-error="startupName"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="founder-name">Founder or contact name</label>
+                            <input id="founder-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Your full name" required>
+                            <small data-field-error="fullName"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-email">Contact email</label>
+                            <input id="startup-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                            <small data-field-error="email"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-phone">Phone number <span>(optional)</span></label>
+                            <input id="startup-phone" name="phone" type="tel" autocomplete="tel" placeholder="+251 9 00 000 000">
+                            <small data-field-error="phone"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-industry">Industry</label>
+                            <select id="startup-industry" name="industry" required>
+                                <option value="" selected disabled>Select an industry</option>
+                                <option value="agriculture">Agriculture</option>
+                                <option value="climate-energy">Climate and energy</option>
+                                <option value="education">Education</option>
+                                <option value="finance">Financial services</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="technology">Technology</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <small data-field-error="industry"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-stage">Business stage</label>
+                            <select id="startup-stage" name="stage" required>
+                                <option value="" selected disabled>Select your stage</option>
+                                <option value="idea">Idea / validation</option>
+                                <option value="early-stage">Early stage</option>
+                                <option value="growth">Growth</option>
+                                <option value="established">Established</option>
+                            </select>
+                            <small data-field-error="stage"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-location">Location</label>
+                            <input id="startup-location" name="location" type="text" autocomplete="address-level2" placeholder="City, country" required>
+                            <small data-field-error="location"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-website">Website <span>(optional)</span></label>
+                            <input id="startup-website" name="website" type="url" autocomplete="url" placeholder="https://example.com">
+                            <small data-field-error="website"></small>
+                        </div>
+                        <div class="auth-form-group full-width">
+                            <label for="startup-description">What does your startup do?</label>
+                            <textarea id="startup-description" name="description" minlength="20" maxlength="2000" placeholder="Share your mission, product, and the problem you solve." required></textarea>
+                            <small data-field-error="description"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-password">Password</label>
+                            <div class="auth-input-wrapper">
+                                <input id="startup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                                <button class="auth-password-toggle" type="button" data-password-toggle="#startup-password" aria-label="Show password">Show</button>
+                            </div>
+                            <small data-field-error="password"></small>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="startup-confirm-password">Confirm password</label>
+                            <div class="auth-input-wrapper">
+                                <input id="startup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required>
+                                <button class="auth-password-toggle" type="button" data-password-toggle="#startup-confirm-password" aria-label="Show password">Show</button>
+                            </div>
+                            <small data-field-error="confirmPassword"></small>
+                        </div>
+                    </div>
+                    <button class="auth-submit" type="submit" aria-live="polite">Create startup account</button>
+                </form>
+
+                <p class="auth-footer">
+                    Already registered? <a href="login.html">Sign in</a>
+                    <br>Registering as an investor? <a href="investor-register.html">Use the investor form</a>.
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

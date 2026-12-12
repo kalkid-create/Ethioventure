@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="View and search your Ethio Venture conversations.">
+    <title>Messages | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/messaging.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); }
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .messaging-layout { height: min(720px, calc(100vh - 230px)); min-height: 430px; }
+        .conversations-list { padding: 0; }
+        .conversations-list [data-conversation-list] { min-height: 100%; }
+        .conversation-item { width: 100%; color: inherit; background: transparent; text-align: left; font: inherit; }
+        .conversation-avatar { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; overflow: hidden; border-radius: 50%; color: #fff; background: var(--primary); font-size: 13px; font-weight: 700; }
+        .conversation-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .conversation-info { flex: 1; min-width: 0; }
+        .conversation-info-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+        .conversation-info-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .conversation-info p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .conversation-info small { color: var(--text-secondary); font-size: 11px; }
+        .unread-badge { display: grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 50%; color: #fff; background: var(--success); font-size: 10px; }
+        .conversation-empty { padding: 26px; color: var(--text-secondary); text-align: center; }
+        .chat-empty-state { background: var(--background); }
+        @media (max-width: 768px) { .messaging-layout { min-height: 440px; height: calc(100vh - 205px); } .messaging-layout.show-conversations .conversations-panel { display: flex; } .messaging-layout.show-conversations .chat-panel { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link" href="../matching/index.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Messages</h1><p>Keep conversations with your network in one place.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <section class="admin-header" aria-labelledby="messages-heading"><div><h2 id="messages-heading">Your conversations</h2><p>Conversations appear here when available from the messaging service.</p></div><a class="btn btn-outline" href="conversation.html">Open conversation view</a></section>
+            <section class="messaging-layout show-conversations" aria-label="Conversation list and message preview">
+                <aside class="conversations-panel" aria-label="Conversation list">
+                    <div class="conversations-header"><h2>Conversations</h2><div class="conversations-search"><label for="conversation-search">Search conversations</label><input id="conversation-search" type="search" data-conversation-search placeholder="Search contacts or messages" autocomplete="off"></div></div>
+                    <div class="conversations-list" data-conversation-list role="status" aria-live="polite" aria-busy="true"><p class="conversation-empty">Loading conversations…</p></div>
+                </aside>
+                <section class="chat-panel" aria-label="Selected conversation preview">
+                    <div class="chat-empty-state"><div class="avatar avatar-lg" aria-hidden="true">EV</div><h3>Select a conversation</h3><p>Choose a contact from your conversation list to open the message history.</p></div>
+                </section>
+            </section>
+            <p class="alert alert-info" data-messaging-message role="alert" aria-live="assertive">Messaging availability depends on the connected conversation service.</p>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/messaging.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (function () {
+            const list = document.querySelector("[data-conversation-list]");
+            function enhanceConversations() {
+                list.querySelectorAll(".conversation-item").forEach((item) => {
+                    if (item.dataset.workspaceEnhanced === "true") return;
+                    const id = item.dataset.conversationId;
+                    const source = window.EVMessaging && window.EVMessaging.conversations.find((conversation) => String(conversation.id) === String(id));
+                    const name = item.querySelector("strong");
+                    const preview = item.querySelector("p");
+                    const time = item.querySelector("small");
+                    const unread = item.querySelector(".unread-badge");
+                    const avatar = document.createElement("span");
+                    avatar.className = "conversation-avatar";
+                    avatar.setAttribute("aria-hidden", "true");
+                    const imageUrl = source && (source.avatar_url || source.profile_image || source.photo_url);
+                    if (imageUrl) {
+                        const image = document.createElement("img");
+                        image.src = imageUrl;
+                        image.alt = "";
+                        avatar.appendChild(image);
+                    } else {
+                        const initials = (name?.textContent || "EV").trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+                        avatar.textContent = initials || "EV";
+                    }
+                    const info = document.createElement("span");
+                    info.className = "conversation-info";
+                    const top = document.createElement("span");
+                    top.className = "conversation-info-top";
+                    if (name) top.appendChild(name);
+                    if (time) top.appendChild(time);
+                    info.append(top);
+                    if (preview) info.appendChild(preview);
+                    const inListPage = window.location.pathname.endsWith("/messages/index.html");
+                    if (inListPage) {
+                        const link = document.createElement("a");
+                        link.href = `conversation.html?conversation=${encodeURIComponent(id || "")}`;
+                        link.className = item.className;
+                        link.dataset.conversationId = id || "";
+                        link.dataset.workspaceEnhanced = "true";
+                        link.append(avatar, info);
+                        if (unread) link.appendChild(unread);
+                        item.replaceWith(link);
+                    } else {
+                        item.dataset.workspaceEnhanced = "true";
+                        item.replaceChildren(avatar, info);
+                        if (unread) item.appendChild(unread);
+                    }
+                });
+                if (!list.textContent.trim().toLowerCase().startsWith("loading")) list.setAttribute("aria-busy", "false");
+            }
+            new MutationObserver(enhanceConversations).observe(list, { childList: true, subtree: true });
+            enhanceConversations();
+        })();
+    </script>
+</body>
+</html>

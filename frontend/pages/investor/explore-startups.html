@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Discover startups and explore investment opportunities across Ethiopia.">
+    <title>Explore Startups | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/investor.css">
+    <link rel="stylesheet" href="../../assets/css/matching.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --border-color: var(--border); --background-light: var(--surface-light); --success-light: var(--secondary-light); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="investor-sidebar" data-dashboard-sidebar aria-label="Investor workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Investor workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor profile</span></a>
+                <a class="nav-link active" href="explore-startups.html" aria-current="page"><span class="nav-icon" aria-hidden="true">03</span><span>Explore startups</span></a>
+                <a class="nav-link" href="investments.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investments</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a></div>
+        </aside>
+        <main class="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="investor-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Explore startups</h1>
+                    <p>Search ventures by sector and location, then review their funding needs.</p>
+                </div>
+                <div class="topbar-actions"><a class="btn btn-outline" href="matches.html">Recommended matches</a></div>
+            </header>
+
+            <div class="matching-layout">
+                <aside class="matching-filters" aria-labelledby="startup-filter-title">
+                    <div class="matching-filters-header"><h2 id="startup-filter-title">Filter startups</h2></div>
+                    <div class="matching-filter-group">
+                        <label for="startup-search">Search</label>
+                        <input id="startup-search" type="search" data-dashboard-search data-search-container="#startup-results" placeholder="Name, industry, or description">
+                    </div>
+                    <div class="matching-filter-group">
+                        <label for="startup-industry-filter">Industry</label>
+                        <select id="startup-industry-filter" data-dashboard-filter="industry">
+                            <option value="all">All industries</option><option value="agriculture">Agriculture</option><option value="climate and energy">Climate and energy</option><option value="education">Education</option><option value="financial services">Financial services</option><option value="healthcare">Healthcare</option><option value="technology">Technology</option>
+                        </select>
+                    </div>
+                    <div class="matching-filter-group">
+                        <label for="startup-location-filter">Location</label>
+                        <select id="startup-location-filter" data-dashboard-filter="location">
+                            <option value="all">All locations</option><option value="addis ababa">Addis Ababa</option><option value="hawassa">Hawassa</option><option value="bahir dar">Bahir Dar</option><option value="mekelle">Mekelle</option><option value="dire dawa">Dire Dawa</option>
+                        </select>
+                    </div>
+                    <div class="matching-filter-group">
+                        <label for="startup-stage-filter">Funding stage</label>
+                        <select id="startup-stage-filter" disabled aria-describedby="stage-filter-note">
+                            <option>Stage data not available</option>
+                        </select>
+                        <small id="stage-filter-note" class="input-hint">The current startup listing handler does not expose funding stage.</small>
+                    </div>
+                </aside>
+
+                <section class="matching-results" aria-labelledby="startup-results-title">
+                    <header class="matching-results-header">
+                        <div><h2 id="startup-results-title">Startup directory</h2><p>Listings and investment details are provided by the startup discovery service.</p></div>
+                        <label class="matching-sort" for="startup-sort">Sort
+                            <select id="startup-sort" disabled aria-describedby="startup-sort-note"><option>Relevance</option></select>
+                        </label>
+                    </header>
+                    <p id="startup-sort-note" class="page-subtitle mb-3">Sorting and pagination require support from the discovery service.</p>
+                    <div class="startup-list" id="startup-results" data-investor-startups aria-live="polite">
+                        <p class="empty-state" role="status">Loading startup profiles…</p>
+                    </div>
+                    <nav class="admin-pagination" aria-label="Startup results pagination">
+                        <p>Pagination is unavailable until the discovery service provides pages.</p>
+                        <div class="admin-pagination-buttons">
+                            <button type="button" disabled aria-label="Previous page">Previous</button>
+                            <button type="button" disabled aria-label="Next page">Next</button>
+                        </div>
+                    </nav>
+                </section>
+            </div>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/investor.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (() => {
+            const list = document.querySelector("[data-investor-startups]");
+            if (!list) return;
+            const decorate = () => {
+                list.querySelectorAll(".startup-card").forEach((card) => {
+                    card.dataset.searchItem = "";
+                    card.dataset.filterItem = "";
+                    const details = card.querySelectorAll("p");
+                    card.dataset.industry = (details[0]?.textContent || "").trim().toLowerCase();
+                    card.dataset.location = (details[1]?.textContent || "").trim().split(",")[0].toLowerCase();
+                    const viewButton = card.querySelector("[data-view-startup]");
+                    if (viewButton && !card.querySelector("[data-investment-interest]")) {
+                        const actions = document.createElement("div");
+                        actions.className = "startup-card-footer";
+                        actions.appendChild(viewButton);
+                        const connectButton = document.createElement("button");
+                        connectButton.type = "button";
+                        connectButton.className = "btn btn-primary btn-sm";
+                        connectButton.textContent = "Connect";
+                        connectButton.dataset.investmentInterest = viewButton.dataset.viewStartup;
+                        actions.appendChild(connectButton);
+                        card.appendChild(actions);
+                    }
+                });
+            };
+            new MutationObserver(decorate).observe(list, { childList: true });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<article
+    class="notification-card {{read_state}}"
+    data-notification-item="{{id}}"
+    data-notification-id="{{id}}"
+    data-read="{{is_read}}"
+    aria-label="Notification: {{title}}"
+>
+    <div class="notification-card-icon" aria-hidden="true">
+        <i class="{{icon_class}}"></i>
+    </div>
+    <div class="notification-card-content">
+        <h3 data-notification-title>{{title}}</h3>
+        <p data-notification-description>{{message}}</p>
+        <time datetime="{{created_at}}" data-notification-date>{{date_time}}</time>
+    </div>
+    <div class="notification-actions">
+        <button type="button" class="notification-action" data-mark-notification-read="{{id}}" aria-label="Mark {{title}} as read">
+            Mark as Read
+        </button>
+        <button type="button" class="notification-action" data-delete-notification="{{id}}" aria-label="Delete {{title}}">
+            Delete
+        </button>
+    </div>
+</article>

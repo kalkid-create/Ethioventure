@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Read and send messages through Ethio Venture.">
+    <title>Conversation | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/messaging.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); }
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .messaging-layout { height: min(760px, calc(100vh - 225px)); min-height: 480px; }
+        .conversations-list { padding: 0; }
+        .conversation-item { width: 100%; color: inherit; background: transparent; text-align: left; font: inherit; }
+        .conversation-avatar { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; overflow: hidden; border-radius: 50%; color: #fff; background: var(--primary); font-size: 13px; font-weight: 700; }
+        .conversation-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .conversation-info { flex: 1; min-width: 0; }
+        .conversation-info-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+        .conversation-info-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .conversation-info p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .unread-badge { display: grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 50%; color: #fff; background: var(--success); font-size: 10px; }
+        .chat-header .chat-user { min-width: 0; }
+        .contact-placeholder { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 50%; color: #fff; background: var(--primary); font-size: 13px; font-weight: 700; }
+        .chat-user-info h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 15px; }
+        .chat-user-info p { margin: 0; color: var(--text-secondary); font-size: 11px; }
+        .chat-messages { min-height: 0; }
+        .message-item { display: flex; max-width: 78%; flex-direction: column; align-self: flex-start; gap: 5px; }
+        .message-item.sent { align-self: flex-end; }
+        .message-item p { margin: 0; padding: 12px 15px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--text-primary); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+        .message-item.sent p { border-color: var(--primary); border-bottom-right-radius: 4px; background: var(--primary); color: #fff; }
+        .message-item small { color: var(--text-secondary); font-size: 10px; }
+        .message-item.sent small { text-align: right; }
+        .message-state { padding: 18px; color: var(--text-secondary); text-align: center; }
+        .composer-actions { flex-shrink: 0; }
+        .chat-composer button:disabled { opacity: .55; cursor: not-allowed; }
+        .message-error { margin: 10px 0 0; }
+        @media (max-width: 768px) { .messaging-layout { min-height: 480px; height: calc(100vh - 195px); } .messaging-layout.show-conversations .conversations-panel { display: none; } .messaging-layout.show-conversations .chat-panel { display: flex; } }
+        @media (max-width: 520px) { .message-item { max-width: 90%; } .chat-header-actions .btn { padding: 8px; font-size: 11px; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link" href="../matching/index.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Conversation</h1><p>Private messages with your Ethio Venture network.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <section class="messaging-layout show-conversations" aria-label="Conversation and message history">
+                <aside class="conversations-panel" aria-label="Conversation list">
+                    <div class="conversations-header"><h2>Conversations</h2><div class="conversations-search"><label for="conversation-search">Search conversations</label><input id="conversation-search" type="search" data-conversation-search placeholder="Search contacts or messages" autocomplete="off"></div></div>
+                    <div class="conversations-list" data-conversation-list role="status" aria-live="polite" aria-busy="true"><p class="message-state">Loading conversations…</p></div>
+                </aside>
+                <section class="chat-panel" aria-label="Selected conversation">
+                    <header class="chat-header">
+                        <div class="chat-user"><span class="contact-placeholder" aria-hidden="true">EV</span><div class="chat-user-info"><h2 data-conversation-name>Conversation</h2><p data-conversation-contact>Contact details are provided by the messaging service.</p></div></div>
+                        <div class="chat-header-actions"><a class="btn btn-outline btn-sm" href="index.html">Back to conversations</a><button class="chat-action-btn" type="button" data-refresh-messages aria-label="Refresh messages">Refresh</button></div>
+                    </header>
+                    <div class="chat-messages" data-message-list role="log" aria-live="polite" aria-relevant="additions text" aria-busy="true"><p class="message-state">Select a conversation to view messages.</p></div>
+                    <form class="chat-composer" data-send-message data-messaging-enabled="false">
+                        <div class="composer-actions"><button class="composer-btn" type="button" disabled aria-label="Attachments are unavailable" title="Attachments are not supported by the current messaging service.">+</button></div>
+                        <label class="sr-only" for="message-content">Write a message</label>
+                        <textarea id="message-content" name="message" rows="1" maxlength="4000" required placeholder="Write a message…" aria-describedby="message-guidance" disabled></textarea>
+                        <button class="send-message-btn" type="submit" aria-label="Send message" disabled>Send</button>
+                    </form>
+                </section>
+            </section>
+            <p class="message-error alert alert-info" id="message-guidance" data-messaging-message role="alert" aria-live="assertive">Messages and sending are available only when supported by the connected backend.</p>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/messaging.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (function () {
+            const list = document.querySelector("[data-conversation-list]");
+            const messages = document.querySelector("[data-message-list]");
+            const form = document.querySelector("[data-send-message]");
+            function syncComposer() {
+                const hasConversation = form.dataset.messagingEnabled === "true" &&
+                    Boolean(window.EVMessaging && window.EVMessaging.currentConversationId);
+                form.querySelector('[name="message"]').disabled = !hasConversation;
+                form.querySelector('button[type="submit"]').disabled = !hasConversation;
+                if (!hasConversation && messages.textContent.trim().toLowerCase().startsWith("select a conversation")) messages.setAttribute("aria-busy", "false");
+            }
+            function enhanceConversations() {
+                list.querySelectorAll(".conversation-item").forEach((item) => {
+                    if (item.dataset.workspaceEnhanced === "true") return;
+                    const id = item.dataset.conversationId;
+                    const source = window.EVMessaging && window.EVMessaging.conversations.find((conversation) => String(conversation.id) === String(id));
+                    const name = item.querySelector("strong");
+                    const preview = item.querySelector("p");
+                    const time = item.querySelector("small");
+                    const unread = item.querySelector(".unread-badge");
+                    const avatar = document.createElement("span");
+                    avatar.className = "conversation-avatar";
+                    avatar.setAttribute("aria-hidden", "true");
+                    const imageUrl = source && (source.avatar_url || source.profile_image || source.photo_url);
+                    if (imageUrl) {
+                        const image = document.createElement("img");
+                        image.src = imageUrl;
+                        image.alt = "";
+                        avatar.appendChild(image);
+                    } else {
+                        avatar.textContent = (name?.textContent || "EV").trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+                    }
+                    const info = document.createElement("span");
+                    info.className = "conversation-info";
+                    const top = document.createElement("span");
+                    top.className = "conversation-info-top";
+                    if (name) top.appendChild(name);
+                    if (time) top.appendChild(time);
+                    info.append(top);
+                    if (preview) info.appendChild(preview);
+                    item.dataset.workspaceEnhanced = "true";
+                    item.replaceChildren(avatar, info);
+                    if (unread) item.appendChild(unread);
+                    const matching = window.EVMessaging && window.EVMessaging.conversations.find((conversation) => String(conversation.id) === String(window.EVMessaging.currentConversationId));
+                    const heading = document.querySelector("[data-conversation-name]");
+                    if (matching && heading) heading.textContent = matching.name || matching.other_user_name || matching.participant_name || "Conversation";
+                });
+                if (!list.textContent.trim().toLowerCase().startsWith("loading")) list.setAttribute("aria-busy", "false");
+                if (!messages.textContent.trim().toLowerCase().startsWith("select a conversation") && !messages.textContent.trim().toLowerCase().startsWith("loading")) messages.setAttribute("aria-busy", "false");
+                syncComposer();
+            }
+            new MutationObserver(enhanceConversations).observe(list, { childList: true, subtree: true });
+            new MutationObserver(() => {
+                if (!messages.textContent.trim().toLowerCase().startsWith("select a conversation") && !messages.textContent.trim().toLowerCase().startsWith("loading")) messages.setAttribute("aria-busy", "false");
+            }).observe(messages, { childList: true, subtree: true });
+            syncComposer();
+            enhanceConversations();
+        })();
+    </script>
+</body>
+</html>

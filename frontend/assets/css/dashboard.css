@@ -1,0 +1,449 @@
+
+/* =========================================
+   ETHIO VENTURE - DASHBOARD LAYOUT
+========================================= */
+
+/* Dashboard wrapper */
+.dashboard-layout {
+    min-height: 100vh;
+    background: var(--background);
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: 24px 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--primary-dark);
+    color: #ffffff;
+    transition: var(--transition);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.sidebar-brand img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+}
+
+.sidebar-brand span {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Sidebar navigation */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 28px;
+    flex: 1;
+}
+
+.sidebar-section-title {
+    padding: 14px 12px 8px;
+    color: #8995a8;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 46px;
+    padding: 11px 13px;
+    color: #bdc6d4;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.nav-link:hover {
+    color: #ffffff;
+    background: rgba(255,255,255,0.08);
+}
+
+.nav-link.active {
+    color: #ffffff;
+    background: var(--secondary);
+}
+
+.nav-link i,
+.nav-link .nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* Sidebar bottom */
+.sidebar-bottom {
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 8px 0;
+}
+
+.sidebar-user img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.sidebar-user-info {
+    min-width: 0;
+}
+
+.sidebar-user-info strong {
+    display: block;
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-user-info span {
+    color: #aab4c4;
+    font-size: 10px;
+}
+
+/* Main content */
+.main-content {
+    min-height: 100vh;
+    width: calc(100% - var(--sidebar-width));
+    margin-left: var(--sidebar-width);
+    padding: 30px;
+    transition: var(--transition);
+}
+
+/* Dashboard topbar */
+.dashboard-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 55px;
+    margin-bottom: 30px;
+}
+
+.dashboard-heading h1 {
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.dashboard-heading p {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.topbar-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.topbar-icon:hover {
+    color: var(--secondary);
+}
+
+.notification-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    background: var(--danger);
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+}
+
+/* Menu toggle */
+.menu-toggle {
+    display: none;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+/* Dashboard sections */
+.dashboard-section {
+    margin-bottom: 28px;
+}
+
+.dashboard-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.dashboard-section-header h2 {
+    color: var(--primary);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.dashboard-section-header a {
+    color: var(--secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Statistics */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    padding: 21px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary);
+    background: var(--secondary-light);
+    border-radius: 11px;
+    font-size: 17px;
+}
+
+.stat-card h3 {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.stat-value {
+    display: block;
+    margin-top: 6px;
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.stat-change {
+    display: block;
+    margin-top: 8px;
+    color: var(--secondary);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Dashboard cards */
+.dashboard-card {
+    padding: 23px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Dashboard two-column layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 22px;
+}
+
+/* Recent activity */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary);
+    background: var(--secondary-light);
+    border-radius: 50%;
+}
+
+.activity-content p {
+    color: var(--primary);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.activity-content span {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+/* Profile completion */
+.profile-progress {
+    margin-top: 18px;
+}
+
+.profile-progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    font-size: 12px;
+}
+
+.profile-progress-info strong {
+    color: var(--primary);
+}
+
+.profile-progress-info span {
+    color: var(--secondary);
+    font-weight: 600;
+}
+
+/* Responsive dashboard */
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 24px;
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-content {
+        padding: 18px 14px;
+    }
+
+    .dashboard-topbar {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 23px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 20px;
+    }
+
+    .stats-grid {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-value {
+        font-size: 21px;
+    }
+
+    .dashboard-card {
+        padding: 17px;
+    }
+
+    .dashboard-section-header {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 380px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

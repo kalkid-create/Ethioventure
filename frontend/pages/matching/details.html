@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Review startup and investor match compatibility on Ethio Venture.">
+    <title>Match Details | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/matching.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); }
+        .match-detail-panel { max-width: 1000px; margin: 20px auto; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+        .match-detail-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .match-detail-header h2 { margin: 0 0 6px; color: var(--primary); }
+        .match-detail-score { color: var(--success); font-size: 30px; font-weight: 700; }
+        .match-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+        .match-detail-card { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+        .match-detail-card h3 { margin: 0 0 14px; color: var(--primary); font-size: 16px; }
+        .match-detail-card dl { display: grid; grid-template-columns: minmax(110px, .7fr) 1fr; gap: 10px 14px; margin: 0; font-size: 13px; }
+        .match-detail-card dt { color: var(--text-secondary); }
+        .match-detail-card dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+        .compatibility-item { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr auto; align-items: center; gap: 10px; margin: 14px 0; font-size: 13px; }
+        .compatibility-item progress { width: 100%; accent-color: var(--success); }
+        .compatibility-item output { min-width: 45px; text-align: right; }
+        .match-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+        .match-detail-state { color: var(--text-secondary); }
+        @media (max-width: 650px) { .match-detail-grid { grid-template-columns: 1fr; } .compatibility-item { grid-template-columns: 1fr auto; } .compatibility-item progress { grid-column: 1 / -1; grid-row: 2; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Match details</h1><p>Explore the factors behind this recommendation.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../matching/index.html">AI matches</a><span aria-hidden="true">/</span><span aria-current="page">Match details</span></nav>
+            <p class="match-detail-state" data-match-detail-state role="status">Loading match information…</p>
+            <section class="match-detail-panel" data-match-details aria-labelledby="match-name">
+                <div class="match-detail-header">
+                    <div><h2 id="match-name" data-match-detail="name">Match information</h2><p data-match-detail="reason">Match explanation will appear when available.</p></div>
+                    <div class="match-detail-score" data-match-detail="score">—</div>
+                </div>
+                <div class="match-detail-grid">
+                    <article class="match-detail-card"><h3>Startup</h3><dl><dt>Name</dt><dd data-match-context="startup_name">Not provided</dd><dt>Industry</dt><dd data-match-context="industry">Not provided</dd><dt>Location</dt><dd data-match-context="location">Not provided</dd><dt>Funding stage</dt><dd data-match-detail="funding_stage">Not provided</dd><dt>Funding goal</dt><dd data-match-detail="funding_goal">Not provided</dd></dl></article>
+                    <article class="match-detail-card"><h3>Investor</h3><dl><dt>Name</dt><dd data-match-context="investor_name">Not provided</dd><dt>Investment interests</dt><dd data-match-context="investment_interests">Not provided</dd><dt>Location</dt><dd data-match-context="investor_location">Not provided</dd><dt>Investment capacity</dt><dd data-match-context="investment_capacity">Not provided</dd></dl></article>
+                </div>
+                <section class="match-detail-card" aria-labelledby="compatibility-heading" style="margin-top: 18px;">
+                    <h3 id="compatibility-heading">Compatibility breakdown</h3>
+                    <div class="compatibility-item"><span>Industry compatibility</span><progress max="100" aria-label="Industry compatibility"></progress><output data-match-compatibility="industry">Not provided</output></div>
+                    <div class="compatibility-item"><span>Funding compatibility</span><progress max="100" aria-label="Funding compatibility"></progress><output data-match-compatibility="funding">Not provided</output></div>
+                    <div class="compatibility-item"><span>Location compatibility</span><progress max="100" aria-label="Location compatibility"></progress><output data-match-compatibility="location">Not provided</output></div>
+                </section>
+                <div class="match-detail-actions"><button class="btn btn-primary" type="button" disabled title="Connection requests are not supported by the current backend.">Connect</button><a class="btn btn-outline" href="../messages/index.html">Open messages</a><a class="btn btn-outline" href="../matching/index.html">Back to matches</a></div>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/matching.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (async function () {
+            const state = document.querySelector("[data-match-detail-state]");
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get("id");
+            function displayValue(selector, value) {
+                document.querySelectorAll(selector).forEach((element) => {
+                    element.textContent = value === undefined || value === null || value === "" ? "Not provided" : String(value);
+                });
+            }
+            function setCompatibility(name, value) {
+                const output = document.querySelector(`[data-match-compatibility="${name}"]`);
+                const progress = output.previousElementSibling;
+                if (typeof value === "number" && Number.isFinite(value)) {
+                    const score = Math.max(0, Math.min(100, value));
+                    progress.value = score;
+                    output.value = `${score}%`;
+                    output.textContent = `${score}%`;
+                } else {
+                    output.value = value === undefined || value === null || value === "" ? "Not provided" : String(value);
+                    output.textContent = output.value;
+                }
+            }
+            if (!id) {
+                state.textContent = "Select a match from the recommendations list to view its details.";
+                return;
+            }
+            try {
+                const response = await window.EVApi.get(`/matches/${encodeURIComponent(id)}`);
+                const match = response.item || response.data?.item || response.match || response.data?.match || response.data;
+                if (!match || typeof match !== "object") throw new Error("The matching service returned no match details.");
+                if (window.EVMatching) window.EVMatching.displayMatchDetails(match);
+                const startup = match.startup || {};
+                const investor = match.investor || {};
+                displayValue('[data-match-context="startup_name"]', startup.name || match.startup_name);
+                displayValue('[data-match-context="industry"]', startup.industry || match.industry);
+                displayValue('[data-match-context="location"]', startup.location || match.location);
+                displayValue('[data-match-context="investor_name"]', investor.name || match.investor_name);
+                displayValue('[data-match-context="investment_interests"]', investor.interests || match.investment_interests);
+                displayValue('[data-match-context="investor_location"]', investor.location || match.investor_location);
+                displayValue('[data-match-context="investment_capacity"]', investor.investment_capacity || match.investment_capacity || match.available_budget);
+                const compatibility = match.compatibility || {};
+                setCompatibility("industry", match.industry_compatibility ?? compatibility.industry);
+                setCompatibility("funding", match.funding_compatibility ?? compatibility.funding);
+                setCompatibility("location", match.location_compatibility ?? compatibility.location);
+                state.textContent = "Match information loaded.";
+                state.setAttribute("role", "status");
+            } catch (error) {
+                state.textContent = error.message || "Unable to load match details.";
+                state.setAttribute("role", "alert");
+            }
+        })();
+    </script>
+</body>
+</html>

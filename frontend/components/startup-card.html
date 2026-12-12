@@ -1,0 +1,44 @@
+<article
+    class="startup-card"
+    data-startup-card
+    data-search-item
+    data-filter-item
+    data-startup-id="{{id}}"
+    data-industry="{{industry}}"
+    data-stage="{{funding_stage}}"
+>
+    <header class="startup-card-header">
+        <span class="avatar avatar-lg" aria-hidden="true">ST</span>
+        <div>
+            <h3 data-startup-name>{{name}}</h3>
+            <p data-startup-industry>{{industry}}</p>
+        </div>
+    </header>
+
+    <p class="startup-card-description" data-startup-description>{{description}}</p>
+
+    <dl class="startup-card-details">
+        <div>
+            <dt>Location</dt>
+            <dd data-startup-location>{{location}}</dd>
+        </div>
+        <div>
+            <dt>Funding stage</dt>
+            <dd data-startup-stage>{{funding_stage}}</dd>
+        </div>
+        <div>
+            <dt>Funding requirement</dt>
+            <dd data-startup-funding>{{funding_requirement}}</dd>
+        </div>
+    </dl>
+
+    <p class="startup-match-score" data-match-score="{{match_score}}" aria-label="AI match score {{match_score}} percent">
+        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+        AI Match <strong>{{match_score}}%</strong>
+    </p>
+
+    <footer class="startup-card-footer">
+        <a class="btn btn-outline btn-sm" href="../pages/startup/profile.html?id={{id}}" data-view-startup="{{id}}">View Details</a>
+        <button class="btn btn-primary btn-sm" type="button" data-investment-interest="{{id}}">Connect</button>
+    </footer>
+</article>

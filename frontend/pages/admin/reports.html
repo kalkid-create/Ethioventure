@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Ethio Venture platform growth, funding, and matching reports.">
+    <title>Reports | Ethio Venture Admin</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .admin-chart-container canvas { width: 100%; }
+        .admin-chart-state { margin-top: 12px; color: var(--text-secondary); font-size: 12px; }
+        .admin-report-note { margin-bottom: 22px; }
+        .admin-report-note p { color: var(--text-secondary); font-size: 12px; }
+        .admin-report-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+        @media (max-width: 900px) { .admin-report-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 480px) { .admin-report-stat-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="admin-sidebar" data-dashboard-sidebar aria-label="Admin navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Admin workspace">
+                <span class="sidebar-section-title">Platform</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Overview</span></a>
+                <a class="nav-link" href="users.html"><span class="nav-icon" aria-hidden="true">02</span><span>Users</span></a>
+                <a class="nav-link" href="startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Startups</span></a>
+                <a class="nav-link" href="investors.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investors</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Administration</span>
+                <a class="nav-link active" href="reports.html" aria-current="page"><span class="nav-icon" aria-hidden="true">06</span><span>Reports</span></a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">07</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a><div class="sidebar-user"><span class="avatar avatar-sm" aria-hidden="true">EV</span><div class="sidebar-user-info"><strong>Admin workspace</strong><span>Platform administration</span></div></div></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar" aria-label="Toggle admin navigation">Menu</button><h1>Platform reports</h1><p><span data-current-date></span></p></div><div class="topbar-actions"><span class="badge badge-info">Admin workspace</span></div></header>
+            <section class="admin-header" aria-labelledby="reports-heading">
+                <div><h2 id="reports-heading">Growth and performance</h2><p>Platform-wide registration, venture, funding, investment, and matching metrics.</p></div>
+                <div class="admin-header-actions"><button class="btn btn-outline" type="button" disabled title="Report export is not supported by the current backend.">Export report</button></div>
+            </section>
+            <div class="admin-report-note alert alert-info"><p>Report data is read from the existing admin reports service. Export and chart data endpoints are not currently implemented; no sample figures are displayed.</p></div>
+            <p class="admin-chart-state" data-report-state role="status">Loading report data…</p>
+
+            <section class="dashboard-section" aria-labelledby="registration-heading">
+                <div class="dashboard-section-header"><h2 id="registration-heading">User registration analytics</h2></div>
+                <div class="admin-report-stat-grid">
+                    <article class="admin-stat-card"><span class="admin-stat-icon">US</span><div class="admin-stat-info"><span>Registered users</span><strong data-report-stat="total_users">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon green">ST</span><div class="admin-stat-info"><span>Startup accounts</span><strong data-report-stat="total_startups">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon yellow">IN</span><div class="admin-stat-info"><span>Investor accounts</span><strong data-report-stat="total_investors">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon">30d</span><div class="admin-stat-info"><span>New registrations</span><strong data-report-stat="registrations_last_30_days">—</strong></div></article>
+                </div>
+                <div class="admin-panel">
+                    <div class="admin-panel-header"><h2>User registration growth</h2></div>
+                    <div class="admin-chart-container"><canvas id="startupGrowthChart" role="img" aria-label="Monthly startup registration growth"></canvas></div>
+                    <p class="admin-chart-state" data-chart-state>Registration chart data is not available yet.</p>
+                </div>
+            </section>
+
+            <div class="admin-content-grid">
+                <section class="admin-panel" aria-labelledby="startup-report-heading">
+                    <div class="admin-panel-header"><h2 id="startup-report-heading">Startup statistics</h2></div>
+                    <div class="admin-chart-container"><canvas id="industryChart" role="img" aria-label="Startup statistics by industry"></canvas></div>
+                    <p class="admin-chart-state" data-chart-state>Startup industry data is not available yet.</p>
+                    <div class="admin-stats-grid">
+                        <article class="admin-stat-card"><span class="admin-stat-icon green">OK</span><div class="admin-stat-info"><span>Verified startups</span><strong data-report-stat="verified_startups">—</strong></div></article>
+                        <article class="admin-stat-card"><span class="admin-stat-icon yellow">RV</span><div class="admin-stat-info"><span>Awaiting review</span><strong data-report-stat="pending_startups">—</strong></div></article>
+                    </div>
+                </section>
+                <section class="admin-panel" aria-labelledby="investor-report-heading">
+                    <div class="admin-panel-header"><h2 id="investor-report-heading">Investor statistics</h2></div>
+                    <div class="admin-stats-grid">
+                        <article class="admin-stat-card"><span class="admin-stat-icon green">OK</span><div class="admin-stat-info"><span>Verified investors</span><strong data-report-stat="verified_investors">—</strong></div></article>
+                        <article class="admin-stat-card"><span class="admin-stat-icon yellow">RV</span><div class="admin-stat-info"><span>Awaiting review</span><strong data-report-stat="pending_investors">—</strong></div></article>
+                    </div>
+                </section>
+            </div>
+
+            <section class="dashboard-section" aria-labelledby="funding-report-heading">
+                <div class="dashboard-section-header"><h2 id="funding-report-heading">Funding and investment reports</h2></div>
+                <div class="admin-content-grid">
+                    <section class="admin-panel" aria-labelledby="funding-chart-heading"><div class="admin-panel-header"><h2 id="funding-chart-heading">Funding distribution</h2></div><div class="admin-chart-container"><canvas id="fundingChart" role="img" aria-label="Funding request distribution by stage"></canvas></div><p class="admin-chart-state" data-chart-state>Funding series are not available yet.</p></section>
+                    <section class="admin-panel" aria-labelledby="investment-chart-heading"><div class="admin-panel-header"><h2 id="investment-chart-heading">Investment trends</h2></div><div class="admin-chart-container"><canvas id="investmentChart" role="img" aria-label="Investment trends over time"></canvas></div><p class="admin-chart-state" data-chart-state>Investment series are not available yet.</p></section>
+                </div>
+                <div class="admin-report-stat-grid">
+                    <article class="admin-stat-card"><span class="admin-stat-icon">FR</span><div class="admin-stat-info"><span>Funding requests</span><strong data-report-stat="total_funding_requests">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon green">ETB</span><div class="admin-stat-info"><span>Funding requested</span><strong data-report-stat="funding_requested">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon yellow">ETB</span><div class="admin-stat-info"><span>Total invested</span><strong data-report-stat="total_investments">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon">AI</span><div class="admin-stat-info"><span>AI matches generated</span><strong data-report-stat="total_matches">—</strong></div></article>
+                </div>
+            </section>
+
+            <section class="admin-panel" aria-labelledby="matching-report-heading">
+                <div class="admin-panel-header"><h2 id="matching-report-heading">AI matching performance</h2></div>
+                <div class="admin-report-stat-grid">
+                    <article class="admin-stat-card"><span class="admin-stat-icon">AI</span><div class="admin-stat-info"><span>Matches generated</span><strong data-report-stat="total_matches">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon green">%</span><div class="admin-stat-info"><span>Average match score</span><strong data-report-stat="average_match_score">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon yellow">OK</span><div class="admin-stat-info"><span>Successful connections</span><strong data-report-stat="successful_matches">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon">30d</span><div class="admin-stat-info"><span>Matches this month</span><strong data-report-stat="matches_last_30_days">—</strong></div></article>
+                </div>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/charts.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const chartState = document.querySelectorAll("[data-chart-state]");
+            const reportState = document.querySelector("[data-report-state]");
+            const library = document.createElement("script");
+            library.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+            library.onload = async function () {
+                try {
+                    const response = await window.EVApi.get("/admin/reports");
+                    const report = response.report || response.data || response;
+                    const stats = report.stats || report;
+                    let statCount = 0;
+                    document.querySelectorAll("[data-report-stat]").forEach((element) => {
+                        const value = stats[element.dataset.reportStat];
+                        if (value !== undefined && value !== null) {
+                            element.textContent = String(value);
+                            statCount += 1;
+                        }
+                    });
+                    const series = report.charts || report;
+                    let chartCount = 0;
+                    if (Array.isArray(series.startupGrowth?.labels) && Array.isArray(series.startupGrowth?.values)) {
+                        window.EVCharts.startupGrowth("startupGrowthChart", series.startupGrowth.labels, series.startupGrowth.values);
+                        chartCount += 1;
+                    }
+                    if (Array.isArray(series.industryStatistics?.labels) && Array.isArray(series.industryStatistics?.values)) {
+                        window.EVCharts.industryStatistics("industryChart", series.industryStatistics.labels, series.industryStatistics.values);
+                        chartCount += 1;
+                    }
+                    if (Array.isArray(series.fundingDistribution?.labels) && Array.isArray(series.fundingDistribution?.values)) {
+                        window.EVCharts.fundingDistribution("fundingChart", series.fundingDistribution.labels, series.fundingDistribution.values);
+                        chartCount += 1;
+                    }
+                    if (Array.isArray(series.investmentTrends?.labels) && Array.isArray(series.investmentTrends?.values)) {
+                        window.EVCharts.investmentTrends("investmentChart", series.investmentTrends.labels, series.investmentTrends.values);
+                        chartCount += 1;
+                    }
+                    reportState.textContent = statCount
+                        ? "Report values loaded from the admin reports service."
+                        : "The admin reports service returned no statistics.";
+                    if (chartCount) chartState.forEach((state) => { state.textContent = "Chart data loaded."; });
+                    else chartState.forEach((state) => { state.textContent = "No chart series are available from the current admin reports service."; });
+                } catch (error) {
+                    reportState.textContent = "Unable to load platform reports. Check the admin reports service.";
+                    reportState.setAttribute("role", "alert");
+                    chartState.forEach((state) => { state.textContent = "Charts could not be loaded because report data is unavailable."; });
+                }
+            };
+            library.onerror = function () {
+                reportState.textContent = "The chart library could not be loaded.";
+                reportState.setAttribute("role", "alert");
+                chartState.forEach((state) => { state.textContent = "Charts are unavailable because the chart library did not load."; });
+            };
+            document.head.appendChild(library);
+        });
+    </script>
+</body>
+</html>

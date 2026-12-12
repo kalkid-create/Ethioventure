@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Ethio Venture platform and administrator settings.">
+    <title>Settings | Ethio Venture Admin</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .admin-settings-content p { margin-bottom: 16px; color: var(--text-secondary); font-size: 13px; }
+        .admin-settings-group input:disabled, .admin-settings-group select:disabled, .admin-settings-group textarea:disabled { background: var(--surface-light); color: var(--text-secondary); cursor: not-allowed; }
+        .admin-settings-save { margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="admin-sidebar" data-dashboard-sidebar aria-label="Admin navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Admin workspace">
+                <span class="sidebar-section-title">Platform</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Overview</span></a>
+                <a class="nav-link" href="users.html"><span class="nav-icon" aria-hidden="true">02</span><span>Users</span></a>
+                <a class="nav-link" href="startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Startups</span></a>
+                <a class="nav-link" href="investors.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investors</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Administration</span>
+                <a class="nav-link" href="reports.html"><span class="nav-icon" aria-hidden="true">06</span><span>Reports</span></a>
+                <a class="nav-link active" href="settings.html" aria-current="page"><span class="nav-icon" aria-hidden="true">07</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a><div class="sidebar-user"><span class="avatar avatar-sm" aria-hidden="true">EV</span><div class="sidebar-user-info"><strong>Admin workspace</strong><span>Platform administration</span></div></div></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar" aria-label="Toggle admin navigation">Menu</button><h1>Platform settings</h1><p><span data-current-date></span></p></div><div class="topbar-actions"><span class="badge badge-info">Admin workspace</span></div></header>
+            <section class="admin-header" aria-labelledby="settings-heading"><div><h2 id="settings-heading">Settings and preferences</h2><p>Administrator profile, platform configuration, notifications, and security.</p></div></section>
+            <div class="alert alert-info admin-report-note" role="status"><p>Settings are currently display-only. The backend does not expose admin profile or platform settings read/write endpoints, so fields and save controls are disabled to prevent unsaved changes.</p></div>
+
+            <div class="admin-settings-layout">
+                <nav class="admin-settings-menu" aria-label="Settings sections">
+                    <a class="active" href="#admin-profile">Admin profile</a>
+                    <a href="#platform-information">Platform information</a>
+                    <a href="#general-settings">General</a>
+                    <a href="#notification-settings">Notifications</a>
+                    <a href="#security-settings">Security</a>
+                </nav>
+                <div class="admin-settings-content">
+                    <section id="admin-profile" aria-labelledby="admin-profile-heading">
+                        <h2 id="admin-profile-heading">Admin profile</h2>
+                        <p>Profile values are not available from the current admin API.</p>
+                        <form>
+                            <div class="admin-settings-group"><label for="admin-name">Full name</label><input id="admin-name" name="admin_name" type="text" autocomplete="name" placeholder="Not available" disabled></div>
+                            <div class="admin-settings-group"><label for="admin-email">Email address</label><input id="admin-email" name="admin_email" type="email" autocomplete="email" placeholder="Not available" disabled></div>
+                            <div class="admin-settings-group"><label for="admin-role">Admin role</label><input id="admin-role" name="admin_role" type="text" placeholder="Not available" disabled></div>
+                            <button class="btn btn-primary admin-settings-save" type="button" disabled title="Admin profile settings cannot be saved yet.">Save profile</button>
+                        </form>
+                    </section>
+
+                    <section id="platform-information" aria-labelledby="platform-information-heading">
+                        <h2 id="platform-information-heading">Platform information</h2>
+                        <p>Public contact and platform details are not yet connected to a settings service.</p>
+                        <form>
+                            <div class="admin-settings-group"><label for="platform-name">Platform name</label><input id="platform-name" name="platform_name" type="text" value="Ethio Venture" disabled></div>
+                            <div class="admin-settings-group"><label for="support-email">Support email</label><input id="support-email" name="support_email" type="email" placeholder="Not available" disabled></div>
+                            <div class="admin-settings-group"><label for="platform-description">Platform description</label><textarea id="platform-description" name="platform_description" rows="3" placeholder="Not available" disabled></textarea></div>
+                            <button class="btn btn-primary admin-settings-save" type="button" disabled title="Platform settings cannot be saved yet.">Save platform information</button>
+                        </form>
+                    </section>
+
+                    <section id="general-settings" aria-labelledby="general-settings-heading">
+                        <h2 id="general-settings-heading">General settings</h2>
+                        <form>
+                            <div class="admin-settings-group"><label for="default-timezone">Default time zone</label><select id="default-timezone" name="timezone" disabled><option value="">Not available</option></select></div>
+                            <div class="admin-settings-group"><label for="default-currency">Default currency</label><select id="default-currency" name="currency" disabled><option value="">Not available</option></select></div>
+                            <div class="admin-settings-group"><label for="maintenance-mode">Maintenance mode</label><select id="maintenance-mode" name="maintenance_mode" disabled><option value="">Not available</option></select></div>
+                            <button class="btn btn-primary admin-settings-save" type="button" disabled title="General settings cannot be saved yet.">Save general settings</button>
+                        </form>
+                    </section>
+
+                    <section id="notification-settings" aria-labelledby="notification-settings-heading">
+                        <h2 id="notification-settings-heading">Notification preferences</h2>
+                        <form>
+                            <div class="admin-settings-group"><label for="email-notifications">Admin email notifications</label><select id="email-notifications" name="email_notifications" disabled><option value="">Not available</option></select></div>
+                            <div class="admin-settings-group"><label for="security-notifications">Security alerts</label><select id="security-notifications" name="security_notifications" disabled><option value="">Not available</option></select></div>
+                            <button class="btn btn-primary admin-settings-save" type="button" disabled title="Notification preferences cannot be saved yet.">Save notification preferences</button>
+                        </form>
+                    </section>
+
+                    <section id="security-settings" aria-labelledby="security-settings-heading">
+                        <h2 id="security-settings-heading">Security settings</h2>
+                        <form>
+                            <div class="admin-settings-group"><label for="multi-factor-auth">Multi-factor authentication</label><select id="multi-factor-auth" name="multi_factor_auth" disabled><option value="">Not available</option></select></div>
+                            <div class="admin-settings-group"><label for="session-duration">Session duration</label><select id="session-duration" name="session_duration" disabled><option value="">Not available</option></select></div>
+                            <div class="admin-settings-group"><label for="password-updated">Password updated</label><input id="password-updated" name="password_updated" type="text" placeholder="Not available" disabled></div>
+                            <button class="btn btn-primary admin-settings-save" type="button" disabled title="Security settings cannot be saved yet.">Save security settings</button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

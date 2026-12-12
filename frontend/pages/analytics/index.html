@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="View platform analytics and investment trends on Ethio Venture.">
+    <title>Analytics | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .admin-chart-container canvas { width: 100%; }
+        .analytics-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+        .analytics-filters .form-group { margin: 0; min-width: 175px; }
+        .analytics-filters label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 12px; }
+        .analytics-filters input { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border-dark); border-radius: var(--radius-md); background: var(--surface); }
+        .analytics-state { margin: 16px 0; color: var(--text-secondary); font-size: 13px; }
+        @media (max-width: 600px) { .analytics-filters .form-group { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link" href="../matching/index.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Platform analytics</h1><p>Growth, investment, funding, and industry insights.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <section class="admin-header" aria-labelledby="analytics-heading">
+                <div><h2 id="analytics-heading">Analytics overview</h2><p>Statistics are loaded from the analytics service; no sample values are shown.</p></div>
+                <div class="admin-header-actions"><button class="btn btn-outline" type="button" disabled title="Report export is not supported by the current backend.">Export report</button></div>
+            </section>
+            <section class="admin-panel" aria-label="Analytics date range">
+                <div class="analytics-filters">
+                    <div class="form-group"><label for="analytics-start">Start date</label><input id="analytics-start" type="date"></div>
+                    <div class="form-group"><label for="analytics-end">End date</label><input id="analytics-end" type="date"></div>
+                    <button class="btn btn-primary" type="button" data-analytics-refresh>Apply date range</button>
+                </div>
+            </section>
+            <p class="analytics-state" data-analytics-state role="status">Loading analytics…</p>
+            <section class="stats-grid" aria-label="Platform statistics">
+                <article class="stat-card"><div class="stat-card-top"><span class="stat-icon">US</span><h2>Registered users</h2></div><strong class="stat-value" data-analytics-stat="total_users">—</strong></article>
+                <article class="stat-card"><div class="stat-card-top"><span class="stat-icon">ST</span><h2>Startups</h2></div><strong class="stat-value" data-analytics-stat="total_startups">—</strong></article>
+                <article class="stat-card"><div class="stat-card-top"><span class="stat-icon">IN</span><h2>Investors</h2></div><strong class="stat-value" data-analytics-stat="total_investors">—</strong></article>
+                <article class="stat-card"><div class="stat-card-top"><span class="stat-icon">AI</span><h2>AI matches</h2></div><strong class="stat-value" data-analytics-stat="total_matches">—</strong></article>
+            </section>
+            <div class="admin-content-grid">
+                <section class="admin-panel" aria-labelledby="startup-growth-heading"><div class="admin-panel-header"><h2 id="startup-growth-heading">Startup growth</h2></div><div class="admin-chart-container"><canvas id="startupGrowthChart" role="img" aria-label="Startup growth over time"></canvas></div></section>
+                <section class="admin-panel" aria-labelledby="investment-trends-heading"><div class="admin-panel-header"><h2 id="investment-trends-heading">Investment trends</h2></div><div class="admin-chart-container"><canvas id="investmentChart" role="img" aria-label="Investment trends over time"></canvas></div></section>
+                <section class="admin-panel" aria-labelledby="funding-distribution-heading"><div class="admin-panel-header"><h2 id="funding-distribution-heading">Funding distribution</h2></div><div class="admin-chart-container"><canvas id="fundingChart" role="img" aria-label="Funding distribution by stage"></canvas></div></section>
+                <section class="admin-panel" aria-labelledby="industry-statistics-heading"><div class="admin-panel-header"><h2 id="industry-statistics-heading">Industry statistics</h2></div><div class="admin-chart-container"><canvas id="industryChart" role="img" aria-label="Statistics by industry"></canvas></div></section>
+            </div>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/charts.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (function () {
+            const state = document.querySelector("[data-analytics-state]");
+            const refresh = document.querySelector("[data-analytics-refresh]");
+            const dates = {
+                start: document.querySelector("#analytics-start"),
+                end: document.querySelector("#analytics-end")
+            };
+
+            async function loadAnalytics() {
+                if (dates.start.value && dates.end.value && dates.start.value > dates.end.value) {
+                    state.textContent = "The start date must be on or before the end date.";
+                    state.setAttribute("role", "alert");
+                    return;
+                }
+                const params = new URLSearchParams();
+                if (dates.start.value) params.set("start_date", dates.start.value);
+                if (dates.end.value) params.set("end_date", dates.end.value);
+                const query = params.toString();
+                const endpoint = "/analytics/charts" + (query ? "?" + query : "");
+                refresh.disabled = true;
+                state.textContent = "Loading analytics…";
+                state.setAttribute("role", "status");
+                try {
+                    const response = await window.EVApi.get(endpoint);
+                    const data = response.data || response;
+                    const stats = data.stats || data;
+                    document.querySelectorAll("[data-analytics-stat]").forEach((element) => {
+                        const value = stats[element.dataset.analyticsStat];
+                        element.textContent = value === undefined || value === null ? "—" : String(value);
+                    });
+                    let chartCount = 0;
+                    const series = [
+                        ["startupGrowth", "startupGrowthChart", "startupGrowth"],
+                        ["investmentTrends", "investmentChart", "investmentTrends"],
+                        ["fundingDistribution", "fundingChart", "fundingDistribution"],
+                        ["industryStatistics", "industryChart", "industryStatistics"]
+                    ];
+                    series.forEach(([key, canvasId, method]) => {
+                        const item = data[key];
+                        if (Array.isArray(item?.labels) && Array.isArray(item?.values)) {
+                            window.EVCharts[method](canvasId, item.labels, item.values);
+                            chartCount += 1;
+                        } else {
+                            window.EVCharts.destroy(canvasId);
+                        }
+                    });
+                    state.textContent = chartCount
+                        ? "Analytics updated from the service."
+                        : "The analytics service returned no chart series.";
+                } catch (error) {
+                    document.querySelectorAll("[data-analytics-stat]").forEach((element) => { element.textContent = "—"; });
+                    ["startupGrowthChart", "investmentChart", "fundingChart", "industryChart"].forEach((canvasId) => window.EVCharts.destroy(canvasId));
+                    state.textContent = "Unable to load analytics. The analytics endpoint may not be available.";
+                    state.setAttribute("role", "alert");
+                } finally {
+                    refresh.disabled = false;
+                }
+            }
+
+            function loadChartLibrary() {
+                const library = document.createElement("script");
+                library.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+                library.onload = loadAnalytics;
+                library.onerror = function () {
+                    state.textContent = "Charts are unavailable because the chart library could not be loaded.";
+                    state.setAttribute("role", "alert");
+                };
+                document.head.appendChild(library);
+            }
+
+            refresh.addEventListener("click", loadAnalytics);
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", loadChartLibrary, { once: true });
+            } else {
+                loadChartLibrary();
+            }
+        })();
+    </script>
+</body>
+</html>

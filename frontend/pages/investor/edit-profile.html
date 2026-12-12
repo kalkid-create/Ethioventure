@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Update your investor profile, organization, and investment preferences.">
+    <title>Edit Investor Profile | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/investor.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="investor-sidebar" aria-label="Investor workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Investor workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link active" href="profile.html" aria-current="page"><span class="nav-icon" aria-hidden="true">02</span><span>Investor profile</span></a>
+                <a class="nav-link" href="explore-startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore startups</span></a>
+                <a class="nav-link" href="investments.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investments</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a></div>
+        </aside>
+        <main class="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="investor-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Edit investor profile</h1>
+                    <p>Share accurate contact and investment preference details.</p>
+                </div>
+                <div class="topbar-actions"><a class="btn btn-outline" href="profile.html">Cancel</a></div>
+            </header>
+
+            <form data-investor-form="profile">
+                <section class="investor-form-section" aria-labelledby="personal-info-heading">
+                    <h2 id="personal-info-heading">Personal and organization information</h2>
+                    <div class="investor-form-grid">
+                        <div class="input-group"><label for="investor-name">Full name</label><input class="form-control" id="investor-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required></div>
+                        <div class="input-group"><label for="investor-organization">Organization</label><input class="form-control" id="investor-organization" name="organization" type="text" autocomplete="organization" maxlength="120"></div>
+                        <div class="input-group"><label for="investor-email">Email address</label><input class="form-control" id="investor-email" name="email" type="email" autocomplete="email" required></div>
+                        <div class="input-group"><label for="investor-phone">Phone number</label><input class="form-control" id="investor-phone" name="phone" type="tel" autocomplete="tel"></div>
+                        <div class="input-group"><label for="investor-location">Location</label><input class="form-control" id="investor-location" name="location" type="text" autocomplete="address-level2" maxlength="120" required></div>
+                        <div class="input-group"><label for="investor-website">Website</label><input class="form-control" id="investor-website" name="website" type="url" autocomplete="url" placeholder="https://example.com"></div>
+                        <div class="input-group full-width"><label for="investor-bio">Biography</label><textarea class="form-control" id="investor-bio" name="bio" rows="5" maxlength="2000" placeholder="Share your background and investment approach."></textarea></div>
+                    </div>
+                </section>
+
+                <section class="investor-form-section" aria-labelledby="preferences-heading">
+                    <h2 id="preferences-heading">Investment preferences</h2>
+                    <div class="investor-form-grid">
+                        <div class="input-group">
+                            <label for="investor-industry">Primary industry</label>
+                            <select class="form-control" id="investor-industry" name="industry" required>
+                                <option value="">Select an industry</option><option value="agriculture">Agriculture</option><option value="climate-energy">Climate and energy</option><option value="education">Education</option><option value="finance">Financial services</option><option value="healthcare">Healthcare</option><option value="technology">Technology</option><option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label for="investment-range">Typical investment range</label><input class="form-control" id="investment-range" name="investment_range" type="text" maxlength="120" placeholder="Enter your preferred range"></div>
+                        <div class="input-group">
+                            <label for="investment-stage">Preferred stage</label>
+                            <select class="form-control" id="investment-stage" name="investment_stage">
+                                <option value="">Select a stage</option><option value="pre-seed">Pre-seed</option><option value="seed">Seed</option><option value="series-a">Series A</option><option value="growth">Growth</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label for="investment-interests">Industries and investment interests</label><textarea class="form-control" id="investment-interests" name="investment_interests" rows="4" maxlength="1200" placeholder="List sectors, themes, or impact areas."></textarea></div>
+                    </div>
+                </section>
+                <div class="flex flex-wrap align-center" style="gap:12px">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                    <a class="btn btn-outline" href="profile.html">Cancel</a>
+                </div>
+            </form>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/investor.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

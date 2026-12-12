@@ -1,0 +1,85 @@
+
+:root {
+    /* Brand colors */
+    --primary: #14213d;
+    --primary-dark: #101b31;
+    --primary-light: #243654;
+
+    --secondary: #079665;
+    --secondary-dark: #067c54;
+    --secondary-light: #e9f8f0;
+
+    --accent: #f5c542;
+    --danger: #dc3545;
+    --warning: #f0a500;
+    --success: #079665;
+    --info: #2583c5;
+
+    /* Background colors */
+    --background: #f7f9fc;
+    --surface: #ffffff;
+    --surface-light: #f3f6f9;
+    --white: var(--surface);
+    --background-light: var(--surface-light);
+
+    /* Text colors */
+    --text-primary: #14213d;
+    --text-secondary: #667085;
+    --text-muted: #8993a4;
+    --text-white: #ffffff;
+    --primary-color: var(--primary);
+
+    /* Borders and shadows */
+    --border: #e8edf2;
+    --border-dark: #dce2e9;
+    --border-color: var(--border);
+    --success-light: var(--secondary-light);
+
+    --shadow-sm: 0 2px 8px rgba(20, 33, 61, 0.05);
+    --shadow-md: 0 8px 24px rgba(20, 33, 61, 0.08);
+    --shadow-lg: 0 16px 40px rgba(20, 33, 61, 0.12);
+
+    /* Typography */
+    --font-primary: 'Poppins', sans-serif;
+
+    --font-xs: 11px;
+    --font-sm: 13px;
+    --font-base: 14px;
+    --font-md: 16px;
+    --font-lg: 18px;
+    --font-xl: 22px;
+    --font-2xl: 28px;
+    --font-3xl: 36px;
+
+    /* Font weights */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* Border radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 999px;
+
+    /* Layout */
+    --sidebar-width: 260px;
+    --topbar-height: 72px;
+    --container-width: 1200px;
+
+    /* Transitions */
+    --transition: all 0.3s ease;
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Review and manage Ethio Venture investor profiles.">
+    <title>Investors | Ethio Venture Admin</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .admin-table-state { padding: 18px; color: var(--text-secondary); font-size: 13px; }
+        .admin-toolbar label { color: var(--text-secondary); font-size: 12px; }
+        .admin-actions-note { margin: 0 0 18px; }
+        .admin-actions-note p { color: var(--text-secondary); font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="admin-sidebar" data-dashboard-sidebar aria-label="Admin navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Admin workspace">
+                <span class="sidebar-section-title">Platform</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Overview</span></a>
+                <a class="nav-link" href="users.html"><span class="nav-icon" aria-hidden="true">02</span><span>Users</span></a>
+                <a class="nav-link" href="startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Startups</span></a>
+                <a class="nav-link active" href="investors.html" aria-current="page"><span class="nav-icon" aria-hidden="true">04</span><span>Investors</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Administration</span>
+                <a class="nav-link" href="reports.html"><span class="nav-icon" aria-hidden="true">06</span><span>Reports</span></a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">07</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a><div class="sidebar-user"><span class="avatar avatar-sm" aria-hidden="true">EV</span><div class="sidebar-user-info"><strong>Admin workspace</strong><span>Platform administration</span></div></div></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar" aria-label="Toggle admin navigation">Menu</button><h1>Investor management</h1><p><span data-current-date></span></p></div><div class="topbar-actions"><span class="badge badge-info">Admin workspace</span></div></header>
+            <section class="admin-header" aria-labelledby="investors-heading"><div><h2 id="investors-heading">Investor profiles</h2><p>Review investor location, investment interests, available budget, and verification.</p></div></section>
+            <section class="admin-panel" aria-label="Investor records">
+                <div class="admin-actions-note alert alert-info"><p>Investor approval, rejection, and suspension actions are not supported by the current backend. Review controls are disabled until admin management endpoints are implemented.</p></div>
+                <div class="admin-toolbar">
+                    <div class="admin-toolbar-left"><div class="admin-search"><label for="investor-search">Search investors</label><input id="investor-search" type="search" placeholder="Name, location, or interest" autocomplete="off" data-admin-search></div></div>
+                    <div class="admin-toolbar-right">
+                        <div><label for="investor-location-filter">Location</label><input class="admin-filter-select" id="investor-location-filter" type="search" placeholder="Filter location" data-admin-filter="location"></div>
+                        <div><label for="investor-verification-filter">Verification</label><select class="admin-filter-select" id="investor-verification-filter" data-admin-filter="verification_status"><option value="">All statuses</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select></div>
+                    </div>
+                </div>
+                <div data-admin-list data-endpoint="/investors" data-actions="View,Approve,Reject,Suspend" data-columns='[{"label":"Investor","keys":["name","full_name","investor_name"]},{"label":"Location","keys":["location"]},{"label":"Investment interests","keys":["investment_interests","interests","industries"]},{"label":"Available budget","keys":["available_budget","investment_budget","investment_range"]},{"label":"Verification","keys":["verification_status","status"],"type":"status"}]'>
+                    <div class="admin-table-container"><table class="admin-table"><caption>Investor profiles and investment preferences</caption><thead><tr><th scope="col">Investor</th><th scope="col">Location</th><th scope="col">Investment interests</th><th scope="col">Available budget</th><th scope="col">Verification</th><th scope="col">Actions</th></tr></thead><tbody data-admin-results><tr><td class="admin-table-state" colspan="6" role="status">Loading investor records…</td></tr></tbody></table></div>
+                    <div class="admin-pagination"><p data-admin-count aria-live="polite">Loading investor records…</p><nav class="admin-pagination-buttons" aria-label="Investor results pagination"><button type="button" disabled aria-label="Previous page">Previous</button><span>Pagination is not supported by the current API.</span><button type="button" disabled aria-label="Next page">Next</button></nav></div>
+                    <p class="admin-table-state" data-admin-error role="alert" hidden></p><p class="admin-table-state" data-admin-empty role="status" hidden>No investor records are available.</p>
+                </div>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (async function () {
+            const root = document.querySelector("[data-admin-list]");
+            const body = root.querySelector("[data-admin-results]");
+            const errorState = root.querySelector("[data-admin-error]");
+            const emptyState = root.querySelector("[data-admin-empty]");
+            const count = root.querySelector("[data-admin-count]");
+            const columns = JSON.parse(root.dataset.columns);
+            const filters = Array.from(document.querySelectorAll("[data-admin-filter]"));
+            const search = document.querySelector("[data-admin-search]");
+            let rows = [];
+            const attributeName = (name) => "data-" + name.replace(/_/g, "-");
+            function readValue(record, keys) {
+                for (const key of keys) {
+                    const value = key.split(".").reduce((current, part) => current && current[part], record);
+                    if (value !== undefined && value !== null && value !== "") return Array.isArray(value) ? value.join(", ") : String(value);
+                }
+                return "Not provided";
+            }
+            function applyFilters() {
+                const query = search.value.trim().toLowerCase();
+                rows.forEach((row) => {
+                    const matchesSearch = row.dataset.searchText.includes(query);
+                    const matchesFilters = filters.every((filter) => {
+                        const selected = filter.value.trim().toLowerCase();
+                        const value = row.getAttribute(attributeName(filter.dataset.adminFilter)) || "";
+                        return !selected || value.includes(selected);
+                    });
+                    row.hidden = !(matchesSearch && matchesFilters);
+                });
+                count.textContent = `${rows.filter((row) => !row.hidden).length} of ${rows.length} investors shown`;
+            }
+            try {
+                const response = await window.EVApi.get(root.dataset.endpoint);
+                const items = response.items || response.data?.items;
+                if (!Array.isArray(items)) throw new Error("The investors endpoint returned an invalid response.");
+                if (items.length === 0) {
+                    body.replaceChildren();
+                    emptyState.hidden = false;
+                    count.textContent = "0 investor records";
+                    return;
+                }
+                body.replaceChildren();
+                items.forEach((record) => {
+                    const row = document.createElement("tr");
+                    row.dataset.searchText = columns.map((column) => readValue(record, column.keys)).join(" ").toLowerCase();
+                    filters.forEach((filter) => {
+                        const name = filter.dataset.adminFilter;
+                        const raw = record[name] || (name === "verification_status" ? record.status : "");
+                        row.setAttribute(attributeName(name), String(raw || "").toLowerCase());
+                    });
+                    columns.forEach((column) => {
+                        const cell = document.createElement("td");
+                        const value = readValue(record, column.keys);
+                        if (column.type === "status") {
+                            const badge = document.createElement("span");
+                            const status = value.toLowerCase();
+                            badge.className = "admin-status " + (["active", "approved", "pending", "rejected", "suspended", "inactive", "verified"].includes(status) ? status : "inactive");
+                            badge.textContent = value;
+                            cell.appendChild(badge);
+                        } else cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                    const actionCell = document.createElement("td");
+                    const actions = document.createElement("div");
+                    actions.className = "admin-table-actions";
+                    root.dataset.actions.split(",").forEach((label) => {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "btn btn-outline btn-sm";
+                        button.disabled = true;
+                        button.title = "Investor management endpoints are not available.";
+                        button.textContent = label;
+                        actions.appendChild(button);
+                    });
+                    actionCell.appendChild(actions);
+                    row.appendChild(actionCell);
+                    body.appendChild(row);
+                    rows.push(row);
+                });
+                search.addEventListener("input", applyFilters);
+                filters.forEach((filter) => filter.addEventListener("input", applyFilters));
+                applyFilters();
+            } catch (error) {
+                body.replaceChildren();
+                errorState.textContent = error.message || "Unable to load investor records.";
+                errorState.hidden = false;
+                count.textContent = "Investor records could not be loaded.";
+            }
+        })();
+    </script>
+</body>
+</html>

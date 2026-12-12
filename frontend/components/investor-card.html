@@ -1,0 +1,39 @@
+<article
+    class="investor-card"
+    data-investor-card
+    data-search-item
+    data-filter-item
+    data-investor-id="{{id}}"
+    data-industry="{{industry}}"
+    data-stage="{{investment_stage}}"
+>
+    <header class="investor-card-header">
+        <span class="avatar avatar-lg" aria-hidden="true">IN</span>
+        <div>
+            <h3 data-investor-name>{{name}}</h3>
+            <p data-investor-location><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{location}}</p>
+        </div>
+    </header>
+
+    <p class="investor-card-description" data-investor-description>{{description}}</p>
+
+    <dl class="investor-card-details">
+        <div>
+            <dt>Industries</dt>
+            <dd data-investor-industries>{{industries}}</dd>
+        </div>
+        <div>
+            <dt>Investment stages</dt>
+            <dd data-investor-stages>{{investment_stages}}</dd>
+        </div>
+        <div>
+            <dt>Funding range</dt>
+            <dd data-investor-funding-range>{{funding_range}}</dd>
+        </div>
+    </dl>
+
+    <footer class="investor-card-footer">
+        <a class="btn btn-outline btn-sm" href="../pages/investor/profile.html?id={{id}}" data-view-investor="{{id}}">View Profile</a>
+        <button class="btn btn-primary btn-sm" type="button" data-connect-investor="{{id}}">Connect</button>
+    </footer>
+</article>

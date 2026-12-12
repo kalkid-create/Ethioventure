@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Sign in to your Ethio Venture account and connect with Ethiopia's startup and investment community.">
+    <title>Sign In | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/auth.css">
+    <style>
+        :root {
+            --primary-color: var(--primary);
+            --white: var(--surface);
+            --border-color: var(--border);
+            --background-light: var(--surface-light);
+        }
+        .auth-message { display: none; padding: 12px 14px; border: 1px solid transparent; border-radius: var(--radius-md); font-size: 12px; line-height: 1.6; }
+        .auth-message.error { color: #a52834; background: #fdecec; border-color: #f5cccc; }
+        .auth-message.success { color: #087a4c; background: #e8f7f0; border-color: #c8ead9; }
+        .auth-input-wrapper input { padding-left: 14px; padding-right: 58px; }
+    </style>
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-container" aria-labelledby="login-heading">
+            <div class="auth-card">
+                <a class="auth-logo" href="../../index.html" aria-label="Ethio Venture home">
+                    <img src="../../assets/images/logo/ethio-venture.png" alt="Ethio Venture">
+                </a>
+                <header class="auth-heading">
+                    <h1 id="login-heading">Welcome back</h1>
+                    <p>Sign in to continue building meaningful connections.</p>
+                </header>
+
+                <form class="auth-form" data-auth="login" novalidate>
+                    <div data-form-message role="alert" aria-live="polite"></div>
+                    <div class="auth-form-group">
+                        <label for="login-email">Email address</label>
+                        <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                        <small data-field-error="email"></small>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="login-password">Password</label>
+                        <div class="auth-input-wrapper">
+                            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                            <button class="auth-password-toggle" type="button" data-password-toggle="#login-password" aria-label="Show password">Show</button>
+                        </div>
+                        <small data-field-error="password"></small>
+                    </div>
+                    <div class="auth-form-options">
+                        <a class="auth-link" href="forgot-password.html">Forgot password?</a>
+                    </div>
+                    <button class="auth-submit" type="submit" aria-live="polite">Sign in</button>
+                </form>
+
+                <p class="auth-footer">
+                    New to Ethio Venture? <a href="register.html">Create an account</a>
+                    <br><a href="../../index.html">Return to home</a>
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

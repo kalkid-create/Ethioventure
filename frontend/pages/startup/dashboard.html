@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Startup workspace dashboard for Ethio Venture.">
+    <title>Startup Dashboard | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/startup.css">
+    <link rel="stylesheet" href="../../assets/css/matching.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="startup-sidebar" data-dashboard-sidebar aria-label="Startup workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home">
+                <img src="../../assets/images/logo/ethio-venture.png" alt="">
+                <span>Ethio Venture</span>
+            </a>
+            <nav class="sidebar-nav" aria-label="Startup workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link active" href="dashboard.html" aria-current="page"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">02</span><span>Startup profile</span></a>
+                <a class="nav-link" href="explore-investors.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore investors</span></a>
+                <a class="nav-link" href="funding-requests.html"><span class="nav-icon" aria-hidden="true">04</span><span>Funding requests</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span><span class="notification-count" data-notification-count hidden></span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a>
+                <div class="sidebar-user">
+                    <span class="avatar avatar-sm" aria-hidden="true">EV</span>
+                    <div class="sidebar-user-info"><strong data-startup-name>Your startup</strong><span>Startup account</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="startup-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Startup dashboard</h1>
+                    <p><span data-current-date></span></p>
+                </div>
+                <div class="topbar-actions">
+                    <a class="topbar-icon" href="../notifications/index.html" aria-label="Notifications">N<span class="notification-count" data-notification-count hidden></span></a>
+                    <a class="avatar avatar-sm" href="profile.html" aria-label="View startup profile">EV</a>
+                </div>
+            </header>
+
+            <section class="startup-welcome" aria-labelledby="welcome-title">
+                <div>
+                    <p class="eyebrow">Your venture workspace</p>
+                    <h2 id="welcome-title">Welcome, <span class="welcome-highlight" data-startup-name>your startup</span></h2>
+                    <p>Track funding progress, keep your profile current, and discover investors aligned with your work.</p>
+                </div>
+                <a class="btn" href="funding-requests.html">Manage funding</a>
+            </section>
+
+            <section class="dashboard-section" aria-labelledby="overview-title">
+                <div class="dashboard-section-header">
+                    <h2 id="overview-title">At a glance</h2>
+                    <a href="edit-profile.html">Complete your profile</a>
+                </div>
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">%</span><h3>Profile completion</h3></div>
+                        <strong class="stat-value" data-stat="profile_completion">Loading</strong>
+                        <span class="stat-change">Profile data from your account</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">ETB</span><h3>Funding overview</h3></div>
+                        <strong class="stat-value" data-stat="funding_requested">Loading</strong>
+                        <span class="stat-change">Requested funding</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">↗</span><h3>Investor interests</h3></div>
+                        <strong class="stat-value" data-stat="investor_interests">Loading</strong>
+                        <span class="stat-change">Interest in your venture</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">AI</span><h3>Recommended matches</h3></div>
+                        <strong class="stat-value" data-stat="recommended_matches">Loading</strong>
+                        <span class="stat-change">Investor recommendations</span>
+                    </article>
+                </div>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="dashboard-section" aria-labelledby="matches-title">
+                    <div class="dashboard-section-header">
+                        <h2 id="matches-title">Recommended investors</h2>
+                        <a href="matches.html">View matches</a>
+                    </div>
+                    <div class="dashboard-card" data-startup-matches aria-live="polite">
+                        <p role="status">Loading investor recommendations…</p>
+                    </div>
+                </section>
+                <section class="dashboard-section" aria-labelledby="profile-completion-title">
+                    <div class="dashboard-section-header"><h2 id="profile-completion-title">Build a stronger profile</h2></div>
+                    <div class="dashboard-card">
+                        <p class="page-subtitle">A complete, current profile helps investors understand your team and funding needs.</p>
+                        <div class="profile-progress">
+                            <div class="profile-progress-info"><strong>Completion</strong><span data-stat="profile_completion">Loading</span></div>
+                            <p class="page-subtitle">Profile completion percentage is supplied by your dashboard service.</p>
+                        </div>
+                        <a class="btn btn-primary mt-4" href="edit-profile.html">Review startup profile</a>
+                    </div>
+                </section>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="dashboard-section" aria-labelledby="activity-title">
+                    <div class="dashboard-section-header"><h2 id="activity-title">Recent activity</h2></div>
+                    <div class="dashboard-card activity-list" data-recent-activity aria-live="polite">
+                        <p role="status">Loading recent activity…</p>
+                    </div>
+                </section>
+                <section class="dashboard-section" aria-labelledby="funding-title">
+                    <div class="dashboard-section-header">
+                        <h2 id="funding-title">Funding requests</h2>
+                        <a href="funding-requests.html">Manage requests</a>
+                    </div>
+                    <div class="dashboard-card" data-funding-requests aria-live="polite">
+                        <p role="status">Loading funding requests…</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="dashboard-section" aria-labelledby="notifications-title">
+                <div class="dashboard-section-header"><h2 id="notifications-title">Notifications</h2><a href="../notifications/index.html">Open notification center</a></div>
+                <div class="dashboard-card">
+                    <p><strong data-unread-notifications>—</strong> unread notifications</p>
+                    <p class="page-subtitle mt-2">Your notification count updates when account services are available.</p>
+                </div>
+            </section>
+
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/startup.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

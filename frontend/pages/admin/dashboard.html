@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Ethio Venture platform administration dashboard.">
+    <title>Admin Dashboard | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root {
+            --primary-color: var(--primary);
+            --white: var(--surface);
+            --background-light: var(--background);
+            --border-color: var(--border);
+            --primary-light: #edf5ff;
+        }
+        .admin-chart-container canvas { width: 100%; }
+        .admin-chart-state { margin-top: 12px; color: var(--text-secondary); font-size: 12px; }
+        .admin-table-state { padding: 18px; color: var(--text-secondary); font-size: 13px; }
+        .admin-chart-grid { margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="admin-sidebar" data-dashboard-sidebar aria-label="Admin navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home">
+                <img src="../../assets/images/logo/ethio-venture.png" alt="">
+                <span>Ethio Venture</span>
+            </a>
+            <nav class="sidebar-nav" aria-label="Admin workspace">
+                <span class="sidebar-section-title">Platform</span>
+                <a class="nav-link active" href="dashboard.html" aria-current="page"><span class="nav-icon" aria-hidden="true">01</span><span>Overview</span></a>
+                <a class="nav-link" href="users.html"><span class="nav-icon" aria-hidden="true">02</span><span>Users</span></a>
+                <a class="nav-link" href="startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Startups</span></a>
+                <a class="nav-link" href="investors.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investors</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Administration</span>
+                <a class="nav-link" href="reports.html"><span class="nav-icon" aria-hidden="true">06</span><span>Reports</span></a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">07</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a>
+                <div class="sidebar-user"><span class="avatar avatar-sm" aria-hidden="true">EV</span><div class="sidebar-user-info"><strong>Admin workspace</strong><span>Platform administration</span></div></div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar" aria-label="Toggle admin navigation">Menu</button>
+                    <h1>Platform overview</h1>
+                    <p><span data-current-date></span></p>
+                </div>
+                <div class="topbar-actions"><span class="badge badge-info">Admin workspace</span></div>
+            </header>
+
+            <section class="admin-header" aria-labelledby="overview-title">
+                <div>
+                    <h2 id="overview-title">Ethio Venture at a glance</h2>
+                    <p>Monitor platform activity and growth. Figures are populated only when the admin report service provides them.</p>
+                </div>
+                <div class="admin-header-actions">
+                    <a class="btn btn-outline" href="reports.html">View reports</a>
+                </div>
+            </section>
+
+            <section class="admin-stats-grid" aria-label="Platform statistics">
+                <article class="admin-stat-card"><span class="admin-stat-icon">US</span><div class="admin-stat-info"><span>Total registered users</span><strong data-admin-stat="total_users" aria-live="polite">—</strong></div></article>
+                <article class="admin-stat-card"><span class="admin-stat-icon green">ST</span><div class="admin-stat-info"><span>Total startups</span><strong data-admin-stat="total_startups" aria-live="polite">—</strong></div></article>
+                <article class="admin-stat-card"><span class="admin-stat-icon yellow">IN</span><div class="admin-stat-info"><span>Total investors</span><strong data-admin-stat="total_investors" aria-live="polite">—</strong></div></article>
+                <article class="admin-stat-card"><span class="admin-stat-icon">ETB</span><div class="admin-stat-info"><span>Total investments</span><strong data-admin-stat="total_investments" aria-live="polite">—</strong></div></article>
+                <article class="admin-stat-card"><span class="admin-stat-icon green">FR</span><div class="admin-stat-info"><span>Funding requests</span><strong data-admin-stat="total_funding_requests" aria-live="polite">—</strong></div></article>
+                <article class="admin-stat-card"><span class="admin-stat-icon yellow">AI</span><div class="admin-stat-info"><span>AI matches generated</span><strong data-admin-stat="total_matches" aria-live="polite">—</strong></div></article>
+            </section>
+            <p class="admin-chart-state" data-admin-report-state role="status">Loading platform report data…</p>
+
+            <div class="admin-content-grid admin-chart-grid">
+                <section class="admin-panel" aria-labelledby="growth-chart-heading">
+                    <div class="admin-panel-header"><h2 id="growth-chart-heading">Startup growth</h2><a href="reports.html">Full report</a></div>
+                    <div class="admin-chart-container"><canvas id="startupGrowthChart" role="img" aria-label="Startup registration growth chart"></canvas></div>
+                    <p class="admin-chart-state" data-chart-state>Charts will appear when report data is available.</p>
+                </section>
+                <section class="admin-panel" aria-labelledby="industry-chart-heading">
+                    <div class="admin-panel-header"><h2 id="industry-chart-heading">Industry overview</h2><a href="reports.html">Full report</a></div>
+                    <div class="admin-chart-container"><canvas id="industryChart" role="img" aria-label="Startup and investor industry statistics chart"></canvas></div>
+                    <p class="admin-chart-state" data-chart-state>Charts will appear when report data is available.</p>
+                </section>
+            </div>
+
+            <div class="admin-content-grid">
+                <section class="admin-panel" aria-labelledby="activity-heading">
+                    <div class="admin-panel-header"><h2 id="activity-heading">Recent platform activity</h2></div>
+                    <div class="admin-activity-list" data-admin-activity aria-live="polite">
+                        <p class="admin-table-state" role="status">Activity data is not provided by the current admin API.</p>
+                    </div>
+                </section>
+                <section class="admin-panel" aria-labelledby="latest-users-heading">
+                    <div class="admin-panel-header"><h2 id="latest-users-heading">Latest registered users</h2><a href="users.html">Manage users</a></div>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <caption class="admin-table-state">Latest users returned by the admin users service</caption>
+                            <thead><tr><th scope="col">User</th><th scope="col">Account type</th><th scope="col">Status</th></tr></thead>
+                            <tbody data-latest-users><tr><td class="admin-table-state" colspan="3" role="status">Loading users…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <section class="admin-panel" aria-labelledby="platform-breakdown-heading">
+                <div class="admin-panel-header"><h2 id="platform-breakdown-heading">Startup and investor statistics</h2><a href="startups.html">Review startup records</a></div>
+                <div class="admin-stats-grid">
+                    <article class="admin-stat-card"><span class="admin-stat-icon green">ST</span><div class="admin-stat-info"><span>Verified startups</span><strong data-admin-stat="verified_startups">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon yellow">ST</span><div class="admin-stat-info"><span>Startups awaiting review</span><strong data-admin-stat="pending_startups">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon green">IN</span><div class="admin-stat-info"><span>Verified investors</span><strong data-admin-stat="verified_investors">—</strong></div></article>
+                    <article class="admin-stat-card"><span class="admin-stat-icon yellow">IN</span><div class="admin-stat-info"><span>Investors awaiting review</span><strong data-admin-stat="pending_investors">—</strong></div></article>
+                </div>
+            </section>
+
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/charts.js"></script>
+    <script>
+        (async function () {
+            const reportState = document.querySelector("[data-admin-report-state]");
+            const usersBody = document.querySelector("[data-latest-users]");
+            const statElements = document.querySelectorAll("[data-admin-stat]");
+            let reportData = null;
+
+            try {
+                const response = await window.EVApi.get("/admin/reports");
+                const report = response.report || response.data || response;
+                reportData = report;
+                const stats = report.stats || report;
+                let populatedStats = 0;
+
+                statElements.forEach((element) => {
+                    const value = stats[element.dataset.adminStat];
+                    if (value !== undefined && value !== null) {
+                        element.textContent = String(value);
+                        populatedStats += 1;
+                    }
+                });
+
+                reportState.textContent = populatedStats
+                    ? "Platform figures loaded from the admin report service."
+                    : "The admin report service returned no platform statistics.";
+            } catch (error) {
+                reportState.textContent = "Unable to load platform statistics. Check the admin report service.";
+                reportState.setAttribute("role", "alert");
+            }
+
+            function loadChartLibrary() {
+                const chartLibrary = document.createElement("script");
+                chartLibrary.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+                chartLibrary.onload = function () {
+                    const series = reportData?.charts || reportData;
+                    let chartCount = 0;
+                    if (Array.isArray(series?.startupGrowth?.labels) && Array.isArray(series.startupGrowth.values)) {
+                        window.EVCharts.startupGrowth("startupGrowthChart", series.startupGrowth.labels, series.startupGrowth.values);
+                        chartCount += 1;
+                    }
+                    if (Array.isArray(series?.industryStatistics?.labels) && Array.isArray(series.industryStatistics.values)) {
+                        window.EVCharts.industryStatistics("industryChart", series.industryStatistics.labels, series.industryStatistics.values);
+                        chartCount += 1;
+                    }
+                    document.querySelectorAll("[data-chart-state]").forEach((state) => {
+                        state.textContent = chartCount
+                            ? "Platform chart series loaded from admin reports."
+                            : reportData
+                                ? "The admin report service returned no chart series."
+                                : "Charts could not load because report data is unavailable.";
+                    });
+                };
+                chartLibrary.onerror = function () {
+                    document.querySelectorAll("[data-chart-state]").forEach((state) => {
+                        state.textContent = "Charts are unavailable because the chart library could not be loaded.";
+                    });
+                };
+                document.head.appendChild(chartLibrary);
+            }
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", loadChartLibrary, { once: true });
+            } else {
+                loadChartLibrary();
+            }
+
+            try {
+                const response = await window.EVApi.get("/admin/users");
+                const users = response.items || response.data?.items;
+                if (!Array.isArray(users)) {
+                    throw new Error("The admin users service returned an invalid response.");
+                }
+                if (users.length === 0) {
+                    usersBody.innerHTML = '<tr><td class="admin-table-state" colspan="3">No registered users are available.</td></tr>';
+                    return;
+                }
+                usersBody.replaceChildren();
+                users.slice(0, 5).forEach((user) => {
+                    const row = document.createElement("tr");
+                    [user.name || user.full_name || user.email || "Unnamed user", user.account_type || user.role || "Not specified", user.status || "Not specified"].forEach((value) => {
+                        const cell = document.createElement("td");
+                        cell.textContent = String(value);
+                        row.appendChild(cell);
+                    });
+                    usersBody.appendChild(row);
+                });
+            } catch (error) {
+                usersBody.innerHTML = '<tr><td class="admin-table-state" colspan="3" role="alert">Unable to load users.</td></tr>';
+            }
+        })();
+    </script>
+</body>
+</html>

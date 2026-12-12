@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Explore AI-powered startup and investor matches on Ethio Venture.">
+    <title>AI Matches | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/matching.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); }
+        .match-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 18px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+        .match-filters label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 12px; }
+        .match-filters input, .match-filters select { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border-dark); border-radius: var(--radius-md); background: var(--surface); }
+        .match-score-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .match-score-summary article { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+        .match-score-summary strong { display: block; color: var(--primary); font-size: 24px; }
+        .match-score-summary span { color: var(--text-secondary); font-size: 12px; }
+        .matching-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .matching-card { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+        .matching-card h3 { margin: 0 0 8px; color: var(--primary); font-size: 18px; }
+        .matching-card p { color: var(--text-secondary); font-size: 13px; }
+        .matching-card .match-progress { margin: 14px 0; }
+        .matching-card .match-progress-bar { height: 8px; border-radius: 999px; background: var(--success); }
+        .matching-card .match-reason { margin: 12px 0; }
+        .match-compatibility { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+        .match-compatibility p { margin: 0; padding: 9px; border-radius: var(--radius-sm); background: var(--background); font-size: 11px; }
+        .matching-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .matching-card-actions button { min-height: 38px; padding: 8px 12px; border: 1px solid var(--primary); border-radius: var(--radius-sm); color: var(--primary); background: var(--surface); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .matching-card-actions button:disabled { border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .matches-empty { padding: 28px; color: var(--text-secondary); text-align: center; }
+        @media (max-width: 900px) { .match-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .matching-list { grid-template-columns: 1fr; } }
+        @media (max-width: 540px) { .match-filters, .match-score-summary, .match-compatibility { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>AI-powered matches</h1><p>Discover compatible investors and startups.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <section class="admin-header" aria-labelledby="matches-heading"><div><h2 id="matches-heading">Recommended connections</h2><p>Match results and compatibility are provided by the matching service.</p></div><button class="btn btn-outline" type="button" data-refresh-matches>Refresh matches</button></section>
+            <section class="match-score-summary" aria-label="Match summary">
+                <article><strong data-matching-stat="total">—</strong><span>Total matches</span></article>
+                <article><strong data-matching-stat="excellent">—</strong><span>High compatibility</span></article>
+                <article><strong data-matching-stat="average">—</strong><span>Average match score</span></article>
+            </section>
+            <section class="match-filters" aria-label="Filter matches">
+                <div><label for="match-search">Search matches</label><input id="match-search" type="search" data-match-search placeholder="Search by organization, industry, or location" autocomplete="off"></div>
+                <div><label for="match-industry">Industry</label><select id="match-industry" data-match-filter="industry"><option value="">All industries</option><option value="agriculture">Agriculture</option><option value="climate-energy">Climate and energy</option><option value="education">Education</option><option value="finance">Financial services</option><option value="healthcare">Healthcare</option><option value="technology">Technology</option></select></div>
+                <div><label for="match-stage">Funding stage</label><select id="match-stage" data-match-filter="fundingStage"><option value="">All stages</option><option value="idea">Idea / validation</option><option value="pre-seed">Pre-seed</option><option value="seed">Seed</option><option value="series-a">Series A</option><option value="growth">Growth</option></select></div>
+                <div><label for="match-location">Location</label><input id="match-location" type="search" data-match-filter="location" placeholder="City or region" autocomplete="off"></div>
+                <div><label for="match-min-score">Minimum score: <output id="match-score-value" for="match-min-score">0</output>%</label><input id="match-min-score" type="range" min="0" max="100" step="5" value="0" data-match-filter="minScore"></div>
+            </section>
+            <div class="matching-list" data-matching-list aria-live="polite" aria-busy="true">
+                <p class="matches-empty">Loading recommendations…</p>
+            </div>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/matching.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (function () {
+            const list = document.querySelector("[data-matching-list]");
+            const search = document.querySelector("[data-match-search]");
+            const score = document.querySelector("#match-min-score");
+            const scoreOutput = document.querySelector("#match-score-value");
+            function enhanceCards() {
+                list.querySelectorAll(".matching-card").forEach((card) => {
+                    if (card.dataset.actionsEnhanced === "true") return;
+                    const details = card.querySelector("[data-match-id]");
+                    if (!details) return;
+                    details.className = "btn btn-outline btn-sm";
+                    const actions = document.createElement("div");
+                    actions.className = "matching-card-actions";
+                    details.parentNode.insertBefore(actions, details);
+                    actions.appendChild(details);
+                    const connect = document.createElement("button");
+                    connect.type = "button";
+                    connect.textContent = "Connect";
+                    connect.disabled = true;
+                    connect.title = "Connection requests are not supported by the current backend.";
+                    actions.appendChild(connect);
+                    const compatibility = document.createElement("div");
+                    compatibility.className = "match-compatibility";
+                    const matching = window.EVMatching;
+                    const match = matching && Array.isArray(matching.matches)
+                        ? matching.matches.find((item) => String(item.id) === String(details.dataset.matchId))
+                        : null;
+                    [
+                        ["Industry compatibility", match?.industry_compatibility],
+                        ["Funding compatibility", match?.funding_compatibility],
+                        ["Location compatibility", match?.location_compatibility]
+                    ].forEach(([label, value]) => {
+                        const item = document.createElement("p");
+                        const strong = document.createElement("strong");
+                        strong.textContent = `${label}: `;
+                        item.appendChild(strong);
+                        item.appendChild(document.createTextNode(value === undefined || value === null || value === "" ? "Not provided" : String(value)));
+                        compatibility.appendChild(item);
+                    });
+                    actions.parentNode.insertBefore(compatibility, actions);
+                    card.dataset.actionsEnhanced = "true";
+                });
+                if (!list.textContent.trim().toLowerCase().startsWith("loading")) list.setAttribute("aria-busy", "false");
+                applySearch();
+            }
+            function applySearch() {
+                const query = search.value.trim().toLowerCase();
+                list.querySelectorAll(".matching-card").forEach((card) => {
+                    card.hidden = query !== "" && !card.textContent.toLowerCase().includes(query);
+                });
+            }
+            const observer = new MutationObserver(enhanceCards);
+            observer.observe(list, { childList: true, subtree: true });
+            search.addEventListener("input", applySearch);
+            score.addEventListener("input", () => { scoreOutput.value = score.value; });
+            enhanceCards();
+        })();
+    </script>
+</body>
+</html>

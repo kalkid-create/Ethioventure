@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Review and manage your Ethio Venture notifications.">
+    <title>Notifications | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .notifications-toolbar { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; padding: 18px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+        .notifications-toolbar label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 12px; }
+        .notifications-toolbar select { min-width: 175px; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border-dark); border-radius: var(--radius-md); background: var(--surface); }
+        .notification-list { display: grid; gap: 12px; }
+        .notification-card { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+        .notification-card.unread { border-left: 4px solid var(--success); background: #fbfefc; }
+        .notification-card.read { opacity: .88; }
+        .notification-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--primary); background: var(--background); font-weight: 700; }
+        .notification-content { min-width: 0; }
+        .notification-content h3 { margin: 0 0 6px; color: var(--primary); font-size: 15px; }
+        .notification-content p { margin: 0 0 8px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+        .notification-content small { color: var(--text-muted); font-size: 11px; }
+        .notification-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .notification-actions button { min-height: 34px; padding: 7px 10px; border: 1px solid var(--border-dark); border-radius: var(--radius-sm); color: var(--primary); background: var(--surface); font: inherit; font-size: 12px; cursor: pointer; }
+        .notification-actions button:hover { border-color: var(--success); }
+        .notification-state { padding: 28px; color: var(--text-secondary); text-align: center; }
+        @media (max-width: 520px) { .notification-card { grid-template-columns: 34px minmax(0, 1fr); padding: 14px; } .notification-icon { width: 32px; height: 32px; } .notifications-toolbar > div { width: 100%; } .notifications-toolbar select { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="../startup/dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Startup workspace</span></a>
+                <a class="nav-link" href="../investor/dashboard.html"><span class="nav-icon" aria-hidden="true">02</span><span>Investor workspace</span></a>
+                <span class="sidebar-section-title">Tools</span>
+                <a class="nav-link" href="../analytics/index.html"><span class="nav-icon" aria-hidden="true">03</span><span>Analytics</span></a>
+                <a class="nav-link" href="../documents/index.html"><span class="nav-icon" aria-hidden="true">04</span><span>Documents</span></a>
+                <a class="nav-link" href="../matching/index.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/index.html"><span class="nav-icon" aria-hidden="true">08</span><span>Profile</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">09</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Notifications</h1><p>Stay informed about your account and network.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
+            <section class="admin-header" aria-labelledby="notifications-heading"><div><h2 id="notifications-heading">Notification center</h2><p><span data-unread-notifications>—</span> unread notifications</p></div><div class="admin-header-actions"><button class="btn btn-outline" type="button" data-refresh-notifications>Refresh</button><button class="btn btn-primary" type="button" data-mark-all-read>Mark all as read</button></div></section>
+            <div class="notifications-toolbar">
+                <div><label for="notification-filter">Show notifications</label><select id="notification-filter" data-notification-filter><option value="all">All notifications</option><option value="unread">Unread</option><option value="read">Read</option></select></div>
+                <p class="text-muted">Notification actions require a working notification API.</p>
+            </div>
+            <section class="notification-list" data-notification-list aria-label="Notifications" aria-live="polite" aria-busy="true"><p class="notification-state">Loading notifications…</p></section>
+            <p class="alert alert-info" data-notification-message role="alert" aria-live="assertive">Notifications and notification actions depend on the connected backend.</p>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/notifications.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (function () {
+            const list = document.querySelector("[data-notification-list]");
+            const observer = new MutationObserver(() => {
+                if (!list.textContent.trim().toLowerCase().startsWith("loading")) list.setAttribute("aria-busy", "false");
+                list.querySelectorAll(".notification-card").forEach((card) => {
+                    if (card.querySelector(".notification-icon")) return;
+                    const icon = document.createElement("span");
+                    icon.className = "notification-icon";
+                    icon.setAttribute("aria-hidden", "true");
+                    const title = card.querySelector("h3")?.textContent.toLowerCase() || "";
+                    const iconLabel = title.includes("message") ? "M"
+                        : title.includes("fund") || title.includes("invest") ? "F"
+                        : title.includes("match") ? "A"
+                        : title.includes("profile") || title.includes("account") ? "P"
+                        : "i";
+                    icon.textContent = iconLabel;
+                    const content = document.createElement("div");
+                    content.className = "notification-content";
+                    while (card.firstChild) content.appendChild(card.firstChild);
+                    card.append(icon, content);
+                    const readAction = card.querySelector("[data-mark-notification-read]");
+                    if (readAction) readAction.className = "btn btn-outline btn-sm";
+                    const deleteAction = card.querySelector("[data-delete-notification]");
+                    if (deleteAction) deleteAction.className = "btn btn-outline btn-sm";
+                });
+            });
+            observer.observe(list, { childList: true, subtree: true });
+        })();
+    </script>
+</body>
+</html>

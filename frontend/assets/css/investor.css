@@ -1,0 +1,371 @@
+
+/* =========================================
+   ETHIO VENTURE - INVESTOR STYLES
+========================================= */
+
+/* Investor welcome */
+.investor-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 30px;
+    margin-bottom: 25px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #14213d, #243654);
+    border-radius: 18px;
+}
+
+.investor-welcome h2 {
+    margin-bottom: 9px;
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.investor-welcome p {
+    max-width: 550px;
+    color: #d5dce7;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.investor-welcome .welcome-highlight {
+    color: var(--accent);
+}
+
+/* Investor identity */
+.investor-identity {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.investor-avatar {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+}
+
+.investor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.investor-identity-info h2 {
+    margin-bottom: 6px;
+    color: var(--primary);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.investor-identity-info p {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* Investor profile header */
+.investor-profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 25px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.investor-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Investor information */
+.investor-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.investor-info-item {
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.investor-info-item label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.investor-info-item strong {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Investor description */
+.investor-description {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* Investment capacity */
+.investment-capacity-card {
+    padding: 24px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #079665, #067c54);
+    border-radius: 16px;
+}
+
+.investment-capacity-card p {
+    margin-bottom: 10px;
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+}
+
+.investment-capacity-card h2 {
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.investment-capacity-card span {
+    display: block;
+    margin-top: 9px;
+    color: rgba(255,255,255,0.8);
+    font-size: 11px;
+}
+
+/* Startup exploration */
+.startup-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.startup-card {
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: var(--transition);
+}
+
+.startup-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.startup-card-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 16px;
+}
+
+.startup-card-header h3 {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.startup-card-header p {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.startup-card-description {
+    margin-bottom: 17px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.startup-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+/* Investment cards */
+.investment-card {
+    padding: 22px;
+    margin-bottom: 17px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    transition: var(--transition);
+}
+
+.investment-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.investment-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.investment-card-header h3 {
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.investment-amount {
+    color: var(--secondary);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.investment-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* Investment portfolio summary */
+.portfolio-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.portfolio-item {
+    padding: 19px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.portfolio-item span {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.portfolio-item strong {
+    color: var(--primary);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+/* Investor preferences */
+.investor-preferences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.preference-tag {
+    padding: 7px 12px;
+    color: var(--secondary-dark);
+    background: var(--secondary-light);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Investor form sections */
+.investor-form-section {
+    padding: 25px;
+    margin-bottom: 22px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.investor-form-section h3 {
+    margin-bottom: 20px;
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.investor-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Responsive investor pages */
+@media (max-width: 992px) {
+    .startup-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .investor-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 23px;
+    }
+
+    .investor-welcome h2 {
+        font-size: 20px;
+    }
+
+    .investor-profile-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .investor-profile-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .investor-info-grid,
+    .investor-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .portfolio-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .investment-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .investment-details {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .investor-form-section {
+        padding: 18px;
+    }
+
+    .investment-capacity-card h2 {
+        font-size: 24px;
+    }
+}

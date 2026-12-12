@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Update your startup's company details and funding profile.">
+    <title>Edit Startup Profile | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/startup.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="startup-sidebar" aria-label="Startup workspace navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Startup workspace">
+                <span class="sidebar-section-title">Workspace</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Dashboard</span></a>
+                <a class="nav-link active" href="profile.html" aria-current="page"><span class="nav-icon" aria-hidden="true">02</span><span>Startup profile</span></a>
+                <a class="nav-link" href="explore-investors.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore investors</span></a>
+                <a class="nav-link" href="funding-requests.html"><span class="nav-icon" aria-hidden="true">04</span><span>Funding requests</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Account</span>
+                <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
+                <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Log out</span></a></div>
+        </aside>
+        <main class="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading">
+                    <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="startup-sidebar" aria-label="Toggle workspace navigation">Menu</button>
+                    <h1>Edit startup profile</h1>
+                    <p>Keep your company information clear and up to date.</p>
+                </div>
+                <div class="topbar-actions"><a class="btn btn-outline" href="profile.html">Cancel</a></div>
+            </header>
+
+            <form data-startup-form="profile" novalidate>
+                <section class="startup-form-section" aria-labelledby="company-details-heading">
+                    <h2 id="company-details-heading">Company details</h2>
+                    <div class="startup-form-grid">
+                        <div class="input-group">
+                            <label for="startup-name">Startup name</label>
+                            <input class="form-control" id="startup-name" name="name" type="text" minlength="2" maxlength="120" autocomplete="organization" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="startup-industry">Industry</label>
+                            <select class="form-control" id="startup-industry" name="industry" required>
+                                <option value="">Select an industry</option><option value="agriculture">Agriculture</option><option value="climate-energy">Climate and energy</option><option value="education">Education</option><option value="finance">Financial services</option><option value="healthcare">Healthcare</option><option value="technology">Technology</option><option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="startup-location">Location</label>
+                            <input class="form-control" id="startup-location" name="location" type="text" autocomplete="address-level2" maxlength="120" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="startup-website">Website</label>
+                            <input class="form-control" id="startup-website" name="website" type="url" autocomplete="url" placeholder="https://example.com">
+                        </div>
+                        <div class="input-group">
+                            <label for="founded-year">Year founded</label>
+                            <input class="form-control" id="founded-year" name="founded_year" type="number" min="1900" max="2100" inputmode="numeric">
+                        </div>
+                        <div class="input-group">
+                            <label for="team-size">Team size</label>
+                            <input class="form-control" id="team-size" name="team_size" type="number" min="1" max="100000" inputmode="numeric">
+                        </div>
+                        <div class="input-group full-width">
+                            <label for="startup-description">Company description</label>
+                            <textarea class="form-control" id="startup-description" name="description" minlength="20" maxlength="2000" rows="5" required></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="startup-form-section" aria-labelledby="funding-details-heading">
+                    <h2 id="funding-details-heading">Funding details</h2>
+                    <div class="startup-form-grid">
+                        <div class="input-group">
+                            <label for="funding-stage">Funding stage</label>
+                            <select class="form-control" id="funding-stage" name="funding_stage" required>
+                                <option value="">Select a stage</option><option value="idea">Idea / validation</option><option value="pre-seed">Pre-seed</option><option value="seed">Seed</option><option value="series-a">Series A</option><option value="growth">Growth</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="funding-goal">Funding goal</label>
+                            <input class="form-control" id="funding-goal" name="funding_goal" type="number" min="1" step="0.01" inputmode="decimal">
+                        </div>
+                        <div class="input-group">
+                            <label for="startup-email">Contact email</label>
+                            <input class="form-control" id="startup-email" name="email" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="startup-phone">Contact phone</label>
+                            <input class="form-control" id="startup-phone" name="phone" type="tel" autocomplete="tel">
+                        </div>
+                    </div>
+                </section>
+                <div class="flex flex-wrap align-center" style="gap:12px">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                    <a class="btn btn-outline" href="profile.html">Cancel</a>
+                </div>
+            </form>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/navigation.js"></script>
+    <script src="../../assets/js/startup.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

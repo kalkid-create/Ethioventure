@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Review and manage Ethio Venture platform users.">
+    <title>Users | Ethio Venture Admin</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/footer.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <style>
+        :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
+        .admin-table-state { padding: 18px; color: var(--text-secondary); font-size: 13px; }
+        .admin-toolbar label { color: var(--text-secondary); font-size: 12px; }
+        .admin-actions-note { margin: 0 0 18px; }
+        .admin-actions-note p { color: var(--text-secondary); font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="admin-sidebar" data-dashboard-sidebar aria-label="Admin navigation">
+            <a class="sidebar-brand" href="../../index.html" aria-label="Ethio Venture home"><img src="../../assets/images/logo/ethio-venture.png" alt=""><span>Ethio Venture</span></a>
+            <nav class="sidebar-nav" aria-label="Admin workspace">
+                <span class="sidebar-section-title">Platform</span>
+                <a class="nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">01</span><span>Overview</span></a>
+                <a class="nav-link active" href="users.html" aria-current="page"><span class="nav-icon" aria-hidden="true">02</span><span>Users</span></a>
+                <a class="nav-link" href="startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Startups</span></a>
+                <a class="nav-link" href="investors.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investors</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <span class="sidebar-section-title">Administration</span>
+                <a class="nav-link" href="reports.html"><span class="nav-icon" aria-hidden="true">06</span><span>Reports</span></a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">07</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom"><a class="nav-link logout-link" href="../auth/login.html" data-logout><span class="nav-icon" aria-hidden="true">↗</span><span>Sign out</span></a><div class="sidebar-user"><span class="avatar avatar-sm" aria-hidden="true">EV</span><div class="sidebar-user-info"><strong>Admin workspace</strong><span>Platform administration</span></div></div></div>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="dashboard-topbar">
+                <div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar" aria-label="Toggle admin navigation">Menu</button><h1>User management</h1><p><span data-current-date></span></p></div>
+                <div class="topbar-actions"><span class="badge badge-info">Admin workspace</span></div>
+            </header>
+            <section class="admin-header" aria-labelledby="users-heading">
+                <div><h2 id="users-heading">Platform users</h2><p>Search accounts, review account types and status, and inspect user records.</p></div>
+            </section>
+            <section class="admin-panel" aria-label="User records">
+                <div class="admin-actions-note alert alert-info"><p>User management actions are not enabled by the current backend. Viewing, activation, and deactivation controls remain disabled until admin action endpoints are available.</p></div>
+                <div class="admin-toolbar">
+                    <div class="admin-toolbar-left">
+                        <div class="admin-search"><label for="user-search">Search users</label><input id="user-search" type="search" placeholder="Name or email" autocomplete="off" data-admin-search></div>
+                    </div>
+                    <div class="admin-toolbar-right">
+                        <div><label for="user-type-filter">Account type</label><select class="admin-filter-select" id="user-type-filter" data-admin-filter="account_type"><option value="">All account types</option><option value="startup">Startup</option><option value="investor">Investor</option><option value="admin">Admin</option></select></div>
+                        <div><label for="user-status-filter">Account status</label><select class="admin-filter-select" id="user-status-filter" data-admin-filter="status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select></div>
+                    </div>
+                </div>
+                <div data-admin-list data-endpoint="/admin/users" data-actions="View,Activate,Deactivate" data-columns='[{"label":"Name","keys":["name","full_name","username"]},{"label":"Email","keys":["email"]},{"label":"Account type","keys":["account_type","role"]},{"label":"Status","keys":["status"],"type":"status"},{"label":"Registered","keys":["created_at","registered_at"]}]'>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <caption>Registered user accounts</caption>
+                            <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Account type</th><th scope="col">Status</th><th scope="col">Registered</th><th scope="col">Actions</th></tr></thead>
+                            <tbody data-admin-results><tr><td class="admin-table-state" colspan="6" role="status">Loading users…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="admin-pagination"><p data-admin-count aria-live="polite">Loading user records…</p><nav class="admin-pagination-buttons" aria-label="User results pagination"><button type="button" disabled aria-label="Previous page">Previous</button><span>Pagination is not supported by the current admin API.</span><button type="button" disabled aria-label="Next page">Next</button></nav></div>
+                    <p class="admin-table-state" data-admin-error role="alert" hidden></p>
+                    <p class="admin-table-state" data-admin-empty role="status" hidden>No user records are available.</p>
+                </div>
+            </section>
+            <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
+        </main>
+    </div>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/api.js"></script>
+    <script src="../../assets/js/dashboard.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+        (async function () {
+            const root = document.querySelector("[data-admin-list]");
+            const body = root.querySelector("[data-admin-results]");
+            const errorState = root.querySelector("[data-admin-error]");
+            const emptyState = root.querySelector("[data-admin-empty]");
+            const count = root.querySelector("[data-admin-count]");
+            const columns = JSON.parse(root.dataset.columns);
+            const filters = Array.from(document.querySelectorAll("[data-admin-filter]"));
+            const search = document.querySelector("[data-admin-search]");
+            let rows = [];
+
+            function applyFilters() {
+                const query = search.value.trim().toLowerCase();
+                rows.forEach((row) => {
+                    const matchesSearch = row.dataset.searchText.includes(query);
+                    const matchesFilters = filters.every((filter) => {
+                        const selected = filter.value.toLowerCase();
+                        const value = row.getAttribute("data-" + filter.dataset.adminFilter.replace(/_/g, "-")) || "";
+                        return !selected || value === selected;
+                    });
+                    row.hidden = !(matchesSearch && matchesFilters);
+                });
+                const visible = rows.filter((row) => !row.hidden).length;
+                count.textContent = `${visible} of ${rows.length} users shown`;
+            }
+
+            function readValue(record, keys) {
+                for (const key of keys) {
+                    const value = key.split(".").reduce((current, part) => current && current[part], record);
+                    if (value !== undefined && value !== null && value !== "") {
+                        return Array.isArray(value) ? value.join(", ") : String(value);
+                    }
+                }
+                return "Not provided";
+            }
+
+            try {
+                const response = await window.EVApi.get(root.dataset.endpoint);
+                const items = response.items || response.data?.items;
+                if (!Array.isArray(items)) throw new Error("The users endpoint returned an invalid response.");
+                if (items.length === 0) {
+                    body.replaceChildren();
+                    emptyState.hidden = false;
+                    count.textContent = "0 user records";
+                    return;
+                }
+                body.replaceChildren();
+                items.forEach((record) => {
+                    const row = document.createElement("tr");
+                    row.dataset.searchText = columns.map((column) => readValue(record, column.keys)).join(" ").toLowerCase();
+                    filters.forEach((filter) => {
+                        const name = filter.dataset.adminFilter;
+                        const raw = record[name] || (name === "account_type" ? record.role : "");
+                        row.setAttribute("data-" + name.replace(/_/g, "-"), String(raw || "").toLowerCase());
+                    });
+                    columns.forEach((column) => {
+                        const cell = document.createElement("td");
+                        const value = readValue(record, column.keys);
+                        if (column.type === "status") {
+                            const badge = document.createElement("span");
+                            const status = value.toLowerCase();
+                            const statusClass = { active: "active", approved: "approved", verified: "approved", pending: "pending", rejected: "rejected", suspended: "suspended", inactive: "inactive" }[status] || "status-neutral";
+                            badge.className = "admin-status " + statusClass;
+                            badge.textContent = value;
+                            cell.appendChild(badge);
+                        } else {
+                            cell.textContent = value;
+                        }
+                        row.appendChild(cell);
+                    });
+                    const actionCell = document.createElement("td");
+                    const actions = document.createElement("div");
+                    actions.className = "admin-table-actions";
+                    root.dataset.actions.split(",").forEach((label) => {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "btn btn-outline btn-sm";
+                        button.disabled = true;
+                        button.title = "User management endpoints are not available.";
+                        button.textContent = label;
+                        actions.appendChild(button);
+                    });
+                    actionCell.appendChild(actions);
+                    row.appendChild(actionCell);
+                    body.appendChild(row);
+                    rows.push(row);
+                });
+                search.addEventListener("input", applyFilters);
+                filters.forEach((filter) => filter.addEventListener("change", applyFilters));
+                applyFilters();
+            } catch (error) {
+                body.replaceChildren();
+                errorState.textContent = error.message || "Unable to load users.";
+                errorState.hidden = false;
+                count.textContent = "User records could not be loaded.";
+            }
+        })();
+    </script>
+</body>
+</html>

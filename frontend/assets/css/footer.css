@@ -1,0 +1,183 @@
+
+/* =========================================
+   ETHIO VENTURE - FOOTER
+========================================= */
+
+.main-footer {
+    width: 100%;
+    color: #ffffff;
+    background: var(--primary-dark);
+}
+
+/* Footer main content */
+.footer-container {
+    width: min(100% - 48px, 1200px);
+    margin: auto;
+    padding: 65px 0 45px;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 45px;
+}
+
+/* Footer brand */
+.footer-brand {
+    max-width: 300px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.footer-logo img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.footer-logo span {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.footer-description {
+    color: #b8c1d0;
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 22px;
+}
+
+/* Footer columns */
+.footer-column h3 {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.footer-links a {
+    width: fit-content;
+    color: #b8c1d0;
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.footer-links a:hover {
+    color: var(--accent);
+    transform: translateX(4px);
+}
+
+/* Social links */
+.footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-socials a {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 50%;
+    font-size: 13px;
+    transition: var(--transition);
+}
+
+.footer-socials a:hover {
+    color: var(--primary);
+    background: var(--accent);
+    transform: translateY(-3px);
+}
+
+/* Contact information */
+.footer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.footer-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #b8c1d0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Footer bottom */
+.footer-bottom {
+    min-height: 65px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-bottom p {
+    color: #aab4c4;
+    font-size: 11px;
+}
+
+.footer-bottom-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.footer-bottom-links a {
+    color: #aab4c4;
+    font-size: 11px;
+    transition: var(--transition);
+}
+
+.footer-bottom-links a:hover {
+    color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 35px;
+    }
+}
+
+@media (max-width: 600px) {
+    .footer-container {
+        width: calc(100% - 36px);
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 45px 0 30px;
+    }
+
+    .footer-brand {
+        max-width: 100%;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .footer-bottom-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
