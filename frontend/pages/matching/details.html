@@ -70,10 +70,11 @@
                 <section class="match-detail-card" aria-labelledby="compatibility-heading" style="margin-top: 18px;">
                     <h3 id="compatibility-heading">Compatibility breakdown</h3>
                     <div class="compatibility-item"><span>Industry compatibility</span><progress max="100" aria-label="Industry compatibility"></progress><output data-match-compatibility="industry">Not provided</output></div>
-                    <div class="compatibility-item"><span>Funding compatibility</span><progress max="100" aria-label="Funding compatibility"></progress><output data-match-compatibility="funding">Not provided</output></div>
+                    <div class="compatibility-item"><span>Funding stage compatibility</span><progress max="100" aria-label="Funding stage compatibility"></progress><output data-match-compatibility="stage">Not provided</output></div>
+                    <div class="compatibility-item"><span>Investment amount compatibility</span><progress max="100" aria-label="Investment amount compatibility"></progress><output data-match-compatibility="investment">Not provided</output></div>
                     <div class="compatibility-item"><span>Location compatibility</span><progress max="100" aria-label="Location compatibility"></progress><output data-match-compatibility="location">Not provided</output></div>
                 </section>
-                <div class="match-detail-actions"><button class="btn btn-primary" type="button" disabled title="Connection requests are not supported by the current backend.">Connect</button><a class="btn btn-outline" href="../messages/index.html">Open messages</a><a class="btn btn-outline" href="../matching/index.html">Back to matches</a></div>
+                <div class="match-detail-actions"><a class="btn btn-primary" data-match-detail-profile href="#" hidden>View profile</a><a class="btn btn-outline" href="../matching/index.html">Back to matches</a></div>
             </section>
             <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
         </main>
@@ -88,24 +89,6 @@
             const state = document.querySelector("[data-match-detail-state]");
             const params = new URLSearchParams(window.location.search);
             const id = params.get("id");
-            function displayValue(selector, value) {
-                document.querySelectorAll(selector).forEach((element) => {
-                    element.textContent = value === undefined || value === null || value === "" ? "Not provided" : String(value);
-                });
-            }
-            function setCompatibility(name, value) {
-                const output = document.querySelector(`[data-match-compatibility="${name}"]`);
-                const progress = output.previousElementSibling;
-                if (typeof value === "number" && Number.isFinite(value)) {
-                    const score = Math.max(0, Math.min(100, value));
-                    progress.value = score;
-                    output.value = `${score}%`;
-                    output.textContent = `${score}%`;
-                } else {
-                    output.value = value === undefined || value === null || value === "" ? "Not provided" : String(value);
-                    output.textContent = output.value;
-                }
-            }
             if (!id) {
                 state.textContent = "Select a match from the recommendations list to view its details.";
                 return;
@@ -114,20 +97,11 @@
                 const response = await window.EVApi.get(`/matches/${encodeURIComponent(id)}`);
                 const match = response.item || response.data?.item || response.match || response.data?.match || response.data;
                 if (!match || typeof match !== "object") throw new Error("The matching service returned no match details.");
-                if (window.EVMatching) window.EVMatching.displayMatchDetails(match);
-                const startup = match.startup || {};
-                const investor = match.investor || {};
-                displayValue('[data-match-context="startup_name"]', startup.name || match.startup_name);
-                displayValue('[data-match-context="industry"]', startup.industry || match.industry);
-                displayValue('[data-match-context="location"]', startup.location || match.location);
-                displayValue('[data-match-context="investor_name"]', investor.name || match.investor_name);
-                displayValue('[data-match-context="investment_interests"]', investor.interests || match.investment_interests);
-                displayValue('[data-match-context="investor_location"]', investor.location || match.investor_location);
-                displayValue('[data-match-context="investment_capacity"]', investor.investment_capacity || match.investment_capacity || match.available_budget);
-                const compatibility = match.compatibility || {};
-                setCompatibility("industry", match.industry_compatibility ?? compatibility.industry);
-                setCompatibility("funding", match.funding_compatibility ?? compatibility.funding);
-                setCompatibility("location", match.location_compatibility ?? compatibility.location);
+                if (window.EVMatching) {
+                    window.EVMatching.displayMatchDetails(match);
+                } else {
+                    throw new Error("Match display is unavailable.");
+                }
                 state.textContent = "Match information loaded.";
                 state.setAttribute("role", "status");
             } catch (error) {

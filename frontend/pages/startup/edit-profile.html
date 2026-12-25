@@ -43,13 +43,14 @@
                 <div class="topbar-actions"><a class="btn btn-outline" href="profile.html">Cancel</a></div>
             </header>
 
+            <div data-startup-message class="alert" role="status" aria-live="polite" hidden></div>
             <form data-startup-form="profile" novalidate>
                 <section class="startup-form-section" aria-labelledby="company-details-heading">
                     <h2 id="company-details-heading">Company details</h2>
                     <div class="startup-form-grid">
                         <div class="input-group">
                             <label for="startup-name">Startup name</label>
-                            <input class="form-control" id="startup-name" name="name" type="text" minlength="2" maxlength="120" autocomplete="organization" required>
+                            <input class="form-control" id="startup-name" name="name" type="text" minlength="2" maxlength="180" autocomplete="organization" required>
                         </div>
                         <div class="input-group">
                             <label for="startup-industry">Industry</label>
@@ -67,7 +68,7 @@
                         </div>
                         <div class="input-group">
                             <label for="founded-year">Year founded</label>
-                            <input class="form-control" id="founded-year" name="founded_year" type="number" min="1900" max="2100" inputmode="numeric">
+                            <input class="form-control" id="founded-year" name="founded_year" type="number" min="1800" inputmode="numeric">
                         </div>
                         <div class="input-group">
                             <label for="team-size">Team size</label>
@@ -95,11 +96,24 @@
                         </div>
                         <div class="input-group">
                             <label for="startup-email">Contact email</label>
-                            <input class="form-control" id="startup-email" name="email" type="email" autocomplete="email" required>
+                            <input class="form-control" id="startup-email" name="contact_email" type="email" autocomplete="email" maxlength="190" required>
                         </div>
                         <div class="input-group">
                             <label for="startup-phone">Contact phone</label>
-                            <input class="form-control" id="startup-phone" name="phone" type="tel" autocomplete="tel">
+                            <input class="form-control" id="startup-phone" name="contact_phone" type="tel" autocomplete="tel" maxlength="40">
+                        </div>
+                    </div>
+                </section>
+                <section class="startup-form-section" aria-labelledby="startup-logo-heading">
+                    <h2 id="startup-logo-heading">Startup logo</h2>
+                    <div class="startup-image-upload">
+                        <div class="startup-image-preview">
+                            <img data-startup-logo-preview alt="Startup logo preview" hidden>
+                        </div>
+                        <div class="input-group">
+                            <label for="startup-logo">Logo image</label>
+                            <input class="form-control" id="startup-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+                            <small>PNG, JPEG, or WebP. Maximum size is 10 MB.</small>
                         </div>
                     </div>
                 </section>

@@ -32,7 +32,7 @@
                 <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
                 <span class="sidebar-section-title">Account</span>
                 <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
-                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span><span class="notification-count" data-notification-count hidden></span></a>
+                <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
                 <a class="nav-link" href="../profile/settings.html"><span class="nav-icon" aria-hidden="true">08</span><span>Settings</span></a>
             </nav>
             <div class="sidebar-bottom">
@@ -52,16 +52,17 @@
                     <p><span data-current-date></span></p>
                 </div>
                 <div class="topbar-actions">
-                    <a class="topbar-icon" href="../notifications/index.html" aria-label="Notifications">N<span class="notification-count" data-notification-count hidden></span></a>
+                    <a class="topbar-icon" href="../notifications/index.html" aria-label="Notifications">N</a>
                     <a class="avatar avatar-sm" href="profile.html" aria-label="View startup profile">EV</a>
                 </div>
             </header>
 
+            <div data-startup-message class="alert" role="status" aria-live="polite" hidden></div>
             <section class="startup-welcome" aria-labelledby="welcome-title">
                 <div>
                     <p class="eyebrow">Your venture workspace</p>
                     <h2 id="welcome-title">Welcome, <span class="welcome-highlight" data-startup-name>your startup</span></h2>
-                    <p>Track funding progress, keep your profile current, and discover investors aligned with your work.</p>
+                    <p>Review your saved company details, funding goal, and funding requests.</p>
                 </div>
                 <a class="btn" href="funding-requests.html">Manage funding</a>
             </section>
@@ -74,55 +75,31 @@
                 <div class="stats-grid">
                     <article class="stat-card">
                         <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">%</span><h3>Profile completion</h3></div>
-                        <strong class="stat-value" data-stat="profile_completion">Loading</strong>
-                        <span class="stat-change">Profile data from your account</span>
+                        <strong class="stat-value" data-startup-stat="profile_completion">Loading</strong>
+                        <span class="stat-change">Based on saved profile details</span>
                     </article>
                     <article class="stat-card">
                         <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">ETB</span><h3>Funding overview</h3></div>
-                        <strong class="stat-value" data-stat="funding_requested">Loading</strong>
-                        <span class="stat-change">Requested funding</span>
+                        <strong class="stat-value" data-startup-stat="funding_goal">Loading</strong>
+                        <span class="stat-change">Saved funding goal</span>
                     </article>
                     <article class="stat-card">
-                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">↗</span><h3>Investor interests</h3></div>
-                        <strong class="stat-value" data-stat="investor_interests">Loading</strong>
-                        <span class="stat-change">Interest in your venture</span>
-                    </article>
-                    <article class="stat-card">
-                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">AI</span><h3>Recommended matches</h3></div>
-                        <strong class="stat-value" data-stat="recommended_matches">Loading</strong>
-                        <span class="stat-change">Investor recommendations</span>
+                        <div class="stat-card-top"><span class="stat-icon" aria-hidden="true">#</span><h3>Funding requests</h3></div>
+                        <strong class="stat-value" data-startup-stat="funding_request_count">Loading</strong>
+                        <span class="stat-change">Saved request records</span>
                     </article>
                 </div>
             </section>
 
             <div class="dashboard-grid">
-                <section class="dashboard-section" aria-labelledby="matches-title">
-                    <div class="dashboard-section-header">
-                        <h2 id="matches-title">Recommended investors</h2>
-                        <a href="matches.html">View matches</a>
-                    </div>
-                    <div class="dashboard-card" data-startup-matches aria-live="polite">
-                        <p role="status">Loading investor recommendations…</p>
-                    </div>
-                </section>
                 <section class="dashboard-section" aria-labelledby="profile-completion-title">
                     <div class="dashboard-section-header"><h2 id="profile-completion-title">Build a stronger profile</h2></div>
                     <div class="dashboard-card">
-                        <p class="page-subtitle">A complete, current profile helps investors understand your team and funding needs.</p>
+                        <p class="page-subtitle">Completion is calculated from the details saved in your startup profile.</p>
                         <div class="profile-progress">
-                            <div class="profile-progress-info"><strong>Completion</strong><span data-stat="profile_completion">Loading</span></div>
-                            <p class="page-subtitle">Profile completion percentage is supplied by your dashboard service.</p>
+                            <div class="profile-progress-info"><strong>Completion</strong><span data-startup-stat="profile_completion">Loading</span></div>
                         </div>
                         <a class="btn btn-primary mt-4" href="edit-profile.html">Review startup profile</a>
-                    </div>
-                </section>
-            </div>
-
-            <div class="dashboard-grid">
-                <section class="dashboard-section" aria-labelledby="activity-title">
-                    <div class="dashboard-section-header"><h2 id="activity-title">Recent activity</h2></div>
-                    <div class="dashboard-card activity-list" data-recent-activity aria-live="polite">
-                        <p role="status">Loading recent activity…</p>
                     </div>
                 </section>
                 <section class="dashboard-section" aria-labelledby="funding-title">
@@ -135,14 +112,6 @@
                     </div>
                 </section>
             </div>
-
-            <section class="dashboard-section" aria-labelledby="notifications-title">
-                <div class="dashboard-section-header"><h2 id="notifications-title">Notifications</h2><a href="../notifications/index.html">Open notification center</a></div>
-                <div class="dashboard-card">
-                    <p><strong data-unread-notifications>—</strong> unread notifications</p>
-                    <p class="page-subtitle mt-2">Your notification count updates when account services are available.</p>
-                </div>
-            </section>
 
             <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
         </main>

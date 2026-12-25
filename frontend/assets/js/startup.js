@@ -18,16 +18,34 @@
     const Startup = {
 
         endpoints: {
-            profile: "/startup/profile",
+            profile: "/startups/profile",
+            createProfile: "/startups/create",
+            updateProfile: "/startups/update",
+            uploadLogo: "/startups/logo",
             investors: "/investors",
-            fundingRequests: "/startup/funding-requests",
+            fundingRequests: "/startups/funding-requests",
+            submitFundingRequest: "/startup/funding-requests",
             matches: "/matches"
         },
+
+        currentProfile: null,
+        isPublicProfileView: false,
 
         /**
          * Display a message.
          */
         showMessage(message, type = "success") {
+            let messageBox = document.querySelector(
+                "[data-startup-message]"
+            );
+
+            if (messageBox) {
+                messageBox.textContent = message;
+                messageBox.className = `alert alert-${type === "error" ? "danger" : type}`;
+                messageBox.hidden = false;
+                return;
+            }
+
             if (
                 window.EthioVenture &&
                 typeof window.EthioVenture.showToast === "function"
@@ -36,10 +54,6 @@
                 return;
             }
 
-            let messageBox = document.querySelector(
-                "[data-startup-message]"
-            );
-
             if (!messageBox) {
                 messageBox = document.createElement("div");
                 messageBox.setAttribute("data-startup-message", "");
@@ -47,7 +61,8 @@
             }
 
             messageBox.textContent = message;
-            messageBox.className = `startup-message ${type}`;
+            messageBox.className = `alert alert-${type === "error" ? "danger" : type}`;
+            messageBox.hidden = false;
         },
 
         /**
@@ -94,30 +109,59 @@
         async loadProfile() {
             if (!window.EVApi) return;
 
+            const isEditPage = Boolean(
+                document.querySelector('[data-startup-form="profile"]')
+            );
+            const startupId = isEditPage
+                ? null
+                : new URLSearchParams(window.location.search).get("id");
+            this.isPublicProfileView = Boolean(startupId);
+            this.configureProfileView();
+
             try {
                 const response = await window.EVApi.get(
-                    this.endpoints.profile
+                    startupId
+                        ? `/startups/${encodeURIComponent(startupId)}`
+                        : this.endpoints.profile
                 );
 
                 const profile =
                     response?.profile ||
+                    response?.item ||
                     response?.data?.profile ||
+                    response?.data?.item ||
                     response?.data;
 
-                if (!profile || typeof profile !== "object") return;
+                if (!profile || typeof profile !== "object") {
+                    throw new Error("The startup profile service returned an invalid response.");
+                }
 
+                this.currentProfile = profile;
                 this.displayProfile(profile);
+                this.populateProfileForm(profile);
 
                 return profile;
             } catch (error) {
+                if (error.status === 404) {
+                    this.currentProfile = null;
+                    this.displayEmptyProfile();
+                    this.populateProfileForm({});
+                    this.showMessage(
+                        startupId
+                            ? "Startup profile not found."
+                            : "No startup profile exists yet. Complete the form to create one.",
+                        startupId ? "error" : "info"
+                    );
+                    return null;
+                }
+
                 console.error("Startup profile loading error:", error);
-                document.querySelectorAll("[data-startup-field], [data-startup-name]").forEach((element) => {
-                    element.textContent = "Unavailable";
-                });
+                this.displayEmptyProfile("Unavailable");
                 this.showMessage(
-                    "Unable to load startup profile.",
+                    error.message || "Unable to load startup profile.",
                     "error"
                 );
+                return null;
             }
         },
 
@@ -125,16 +169,36 @@
          * Display startup profile information.
          */
         displayProfile(profile) {
+            const industryLabels = {
+                agriculture: "Agriculture",
+                "climate-energy": "Climate and energy",
+                education: "Education",
+                finance: "Financial services",
+                healthcare: "Healthcare",
+                technology: "Technology",
+                other: "Other"
+            };
+            const stageLabels = {
+                idea: "Idea / validation",
+                "pre-seed": "Pre-seed",
+                seed: "Seed",
+                "series-a": "Series A",
+                growth: "Growth"
+            };
             const fields = {
                 name: profile.name || profile.startup_name,
-                industry: profile.industry,
+                industry: industryLabels[profile.industry] || profile.industry,
                 description: profile.description,
                 location: profile.location,
                 website: profile.website,
-                funding_stage: profile.funding_stage,
-                funding_goal: profile.funding_goal,
+                funding_stage: stageLabels[profile.funding_stage] || profile.funding_stage,
+                funding_goal: Number(profile.funding_goal) > 0
+                    ? this.formatCurrency(profile.funding_goal, "ETB")
+                    : "Not provided",
                 founded_year: profile.founded_year,
-                team_size: profile.team_size
+                team_size: profile.team_size,
+                contact_email: profile.contact_email,
+                contact_phone: profile.contact_phone
             };
 
             Object.entries(fields).forEach(([key, value]) => {
@@ -151,17 +215,134 @@
                 element.textContent =
                     profile.name ||
                     profile.startup_name ||
-                    "Your Startup";
+                    "Your startup";
             });
 
             document.querySelectorAll(
                 "[data-startup-logo]"
             ).forEach((element) => {
-                if (profile.logo) {
-                    element.src = profile.logo;
+                if (profile.logo_path) {
+                    const uploadRoot = window.EVApi.baseURL.replace(
+                        /\/api\/?$/,
+                        "/public/uploads/startup-logos/"
+                    );
+                    element.src = uploadRoot +
+                        encodeURIComponent(profile.logo_path);
                     element.alt = "Startup logo";
+                    element.hidden = false;
+                } else {
+                    element.removeAttribute("src");
+                    element.hidden = true;
                 }
             });
+
+            document.querySelectorAll(
+                "[data-startup-stat='profile_completion']"
+            ).forEach((element) => {
+                element.textContent = `${Number(profile.profile_completion) || 0}%`;
+            });
+            document.querySelectorAll(
+                "[data-startup-stat='funding_goal']"
+            ).forEach((element) => {
+                element.textContent = Number(profile.funding_goal) > 0
+                    ? this.formatCurrency(profile.funding_goal, "ETB")
+                    : "Not set";
+            });
+        },
+
+        displayEmptyProfile(value = "Not provided") {
+            document.querySelectorAll(
+                "[data-startup-field]"
+            ).forEach((element) => {
+                element.textContent = value;
+            });
+            document.querySelectorAll("[data-startup-name]").forEach((element) => {
+                element.textContent = value === "Unavailable"
+                    ? value
+                    : "Your startup";
+            });
+            document.querySelectorAll("[data-startup-logo]").forEach((element) => {
+                element.removeAttribute("src");
+                element.hidden = true;
+            });
+            document.querySelectorAll(
+                "[data-startup-stat='profile_completion']"
+            ).forEach((element) => {
+                element.textContent = "0%";
+            });
+            document.querySelectorAll(
+                "[data-startup-stat='funding_goal']"
+            ).forEach((element) => {
+                element.textContent = "Not set";
+            });
+        },
+
+        configureProfileView() {
+            document.querySelectorAll("[data-startup-owner-only]").forEach((element) => {
+                element.hidden = this.isPublicProfileView;
+            });
+            document.querySelectorAll("[data-startup-private-contact]").forEach((element) => {
+                element.hidden = this.isPublicProfileView;
+            });
+        },
+
+        populateProfileForm(profile) {
+            const form = document.querySelector(
+                '[data-startup-form="profile"]'
+            );
+            if (!form) return;
+
+            const values = {
+                name: profile.name || "",
+                industry: profile.industry || "",
+                location: profile.location || "",
+                website: profile.website || "",
+                founded_year: profile.founded_year || "",
+                team_size: profile.team_size || "",
+                description: profile.description || "",
+                funding_stage: profile.funding_stage || "",
+                funding_goal: Number(profile.funding_goal) > 0
+                    ? profile.funding_goal
+                    : "",
+                contact_email: profile.contact_email || "",
+                contact_phone: profile.contact_phone || ""
+            };
+
+            Object.entries(values).forEach(([name, value]) => {
+                const field = form.elements.namedItem(name);
+                if (field && field.type !== "file") {
+                    field.value = value;
+                }
+            });
+
+            const submitButton = form.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.textContent = this.currentProfile
+                    ? "Save changes"
+                    : "Create profile";
+            }
+
+            this.updateLogoPreview(profile.logo_path);
+        },
+
+        updateLogoPreview(filename) {
+            const preview = document.querySelector(
+                "[data-startup-logo-preview]"
+            );
+            if (!preview) return;
+
+            if (!filename) {
+                preview.removeAttribute("src");
+                preview.hidden = true;
+                return;
+            }
+
+            const uploadRoot = window.EVApi.baseURL.replace(
+                /\/api\/?$/,
+                "/public/uploads/startup-logos/"
+            );
+            preview.src = uploadRoot + encodeURIComponent(filename);
+            preview.hidden = false;
         },
 
         /**
@@ -178,44 +359,69 @@
 
             if (!form.reportValidity()) return;
 
-            const formData = new FormData(form);
             const data = {};
 
-            formData.forEach((value, key) => {
-                data[key] = value;
+            new FormData(form).forEach((value, key) => {
+                if (!(value instanceof File)) {
+                    data[key] = value;
+                }
             });
-
-            const endpoint =
-                form.dataset.endpoint || this.endpoints.profile;
 
             const submitButton = form.querySelector(
                 'button[type="submit"]'
             );
+            const originalButtonText = submitButton?.textContent || "";
 
             if (submitButton) {
                 submitButton.disabled = true;
+                submitButton.textContent = "Saving…";
             }
 
+            let profileSaved = false;
             try {
-                const response = await window.EVApi.put(
-                    endpoint,
-                    data
-                );
+                const response = this.currentProfile
+                    ? await window.EVApi.put(this.endpoints.updateProfile, data)
+                    : await window.EVApi.post(this.endpoints.createProfile, data);
+                this.currentProfile = response?.profile || null;
+                profileSaved = true;
+
+                const logoInput = form.elements.namedItem("logo");
+                if (logoInput?.files?.[0]) {
+                    const logoData = new FormData();
+                    logoData.append("logo", logoInput.files[0]);
+                    const logoResponse = await window.EVApi.upload(
+                        this.endpoints.uploadLogo,
+                        logoData
+                    );
+                    this.currentProfile = logoResponse?.profile || this.currentProfile;
+                    logoInput.value = "";
+                }
+
+                if (!this.currentProfile) {
+                    throw new Error("The startup profile was saved but the response was incomplete.");
+                }
+
+                this.displayProfile(this.currentProfile);
+                this.populateProfileForm(this.currentProfile);
 
                 this.showMessage(
                     response?.message ||
-                    "Startup profile updated successfully."
+                    "Startup profile saved successfully.",
+                    "success"
                 );
-
-                await this.loadProfile();
             } catch (error) {
                 this.showMessage(
-                    error.message || "Unable to update profile.",
+                    profileSaved
+                        ? `Profile saved, but a follow-up operation failed: ${error.message}`
+                        : error.message || "Unable to save profile.",
                     "error"
                 );
             } finally {
                 if (submitButton) {
                     submitButton.disabled = false;
+                    submitButton.textContent = this.currentProfile
+                        ? "Save changes"
+                        : originalButtonText;
                 }
             }
         },
@@ -258,6 +464,10 @@
                 console.error("Investor loading error:", error);
                 container.textContent = "Unable to load investors.";
                 container.setAttribute("aria-busy", "false");
+                this.showMessage(
+                    error.message || "Unable to load investors.",
+                    "error"
+                );
             }
         },
 
@@ -331,11 +541,39 @@
                 }
 
                 this.displayFundingRequests(requests, container);
+                const totalAmount = requests.reduce(
+                    (sum, request) => sum + (Number(request.amount) || 0),
+                    0
+                );
+                document.querySelectorAll(
+                    "[data-startup-stat='funding_request_count']"
+                ).forEach((element) => {
+                    element.textContent = String(requests.length);
+                });
+                document.querySelectorAll(
+                    "[data-startup-stat='funding_request_total']"
+                ).forEach((element) => {
+                    element.textContent = this.formatCurrency(totalAmount, "ETB");
+                });
                 container.setAttribute("aria-busy", "false");
             } catch (error) {
-                console.error("Funding requests error:", error);
-                container.textContent =
-                    "Unable to load funding requests.";
+                if (error.status === 404) {
+                    container.textContent =
+                        "Create your startup profile to view its funding requests.";
+                    document.querySelectorAll(
+                        "[data-startup-stat='funding_request_count']"
+                    ).forEach((element) => {
+                        element.textContent = "0";
+                    });
+                } else {
+                    console.error("Funding requests error:", error);
+                    container.textContent =
+                        error.message || "Unable to load funding requests.";
+                    this.showMessage(
+                        error.message || "Unable to load funding requests.",
+                        "error"
+                    );
+                }
                 container.setAttribute("aria-busy", "false");
             }
         },
@@ -364,7 +602,7 @@
                 const amount = document.createElement("p");
                 amount.textContent = this.formatCurrency(
                     request.amount || request.funding_amount,
-                    request.currency || "USD"
+                    request.currency || "ETB"
                 );
 
                 const status = document.createElement("span");
@@ -404,7 +642,7 @@
             });
 
             const endpoint =
-                form.dataset.endpoint || this.endpoints.fundingRequests;
+                form.dataset.endpoint || this.endpoints.submitFundingRequest;
 
             const button = form.querySelector(
                 'button[type="submit"]'
@@ -470,6 +708,10 @@
                 console.error("Startup matches error:", error);
                 container.textContent = "Unable to load matches.";
                 container.setAttribute("aria-busy", "false");
+                this.showMessage(
+                    error.message || "Unable to load matches.",
+                    "error"
+                );
             }
         },
 
@@ -504,10 +746,32 @@
                     : "Match score unavailable";
 
                 const reason = document.createElement("p");
-                reason.textContent =
-                    match.reason || match.explanation || "";
+                reason.textContent = match.reasons &&
+                    typeof match.reasons === "object"
+                    ? Object.entries(match.reasons)
+                        .map(([criterion, explanation]) =>
+                            `${criterion}: ${explanation}`
+                        )
+                        .join(" ")
+                    : match.reason || match.explanation || "";
 
-                card.append(name, score, reason);
+                const compatibility = match.compatibility || {};
+                const breakdown = document.createElement("p");
+                breakdown.textContent = Object.entries(compatibility)
+                    .map(([criterion, value]) => `${criterion}: ${Number(value)}%`)
+                    .join(" · ");
+                card.append(name, score);
+                if (reason.textContent) card.appendChild(reason);
+                if (breakdown.textContent) card.appendChild(breakdown);
+                if (match.investor_id) {
+                    const link = document.createElement("a");
+                    link.className = "btn btn-outline btn-sm";
+                    link.href = window.EthioVenture.resolveFrontendPath(
+                        `pages/investor/profile.html?id=${encodeURIComponent(match.investor_id)}`
+                    );
+                    link.textContent = "View investor";
+                    card.appendChild(link);
+                }
                 container.appendChild(card);
             });
         },
@@ -557,6 +821,31 @@
                     this.submitFundingRequest(form);
                 }
             });
+
+            document.addEventListener("change", (event) => {
+                const input = event.target;
+                if (!(input instanceof HTMLInputElement) || input.name !== "logo") {
+                    return;
+                }
+
+                if (!input.files?.[0]) {
+                    this.updateLogoPreview(this.currentProfile?.logo_path);
+                    return;
+                }
+
+                const preview = document.querySelector(
+                    "[data-startup-logo-preview]"
+                );
+                if (preview) {
+                    if (preview.dataset.objectUrl) {
+                        URL.revokeObjectURL(preview.dataset.objectUrl);
+                    }
+                    const objectUrl = URL.createObjectURL(input.files[0]);
+                    preview.dataset.objectUrl = objectUrl;
+                    preview.src = objectUrl;
+                    preview.hidden = false;
+                }
+            });
         },
 
         /**
@@ -566,7 +855,16 @@
             this.initializeForms();
             this.initializeInvestorActions();
 
-            if (document.querySelector("[data-startup-field]")) {
+            const foundedYearInput = document.querySelector(
+                '[data-startup-form="profile"] [name="founded_year"]'
+            );
+            if (foundedYearInput) {
+                foundedYearInput.max = String(new Date().getFullYear());
+            }
+
+            if (document.querySelector(
+                "[data-startup-field], [data-startup-name], [data-startup-stat], [data-startup-form='profile']"
+            )) {
                 this.loadProfile();
             }
 
@@ -581,6 +879,17 @@
             if (document.querySelector("[data-startup-matches]")) {
                 this.loadMatches();
             }
+
+            document.querySelectorAll(
+                "[data-startup-logo-preview]"
+            ).forEach((preview) => {
+                preview.addEventListener("load", () => {
+                    if (preview.dataset.objectUrl) {
+                        URL.revokeObjectURL(preview.dataset.objectUrl);
+                        delete preview.dataset.objectUrl;
+                    }
+                }, { once: true });
+            });
 
             console.log("Ethio Venture startup module initialized.");
         }

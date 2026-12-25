@@ -7,3 +7,35 @@ public/uploads/*
 !public/uploads/.gitkeep
 *.log
 .DS_Store
+.env
+.env.*
+!.env.example
+/vendor/
+public/uploads/*
+# Temporary local testing files
+/backend/test_db.php
+/backend/test_login.php
+/backend/test_logout.php
+/backend/test_register.php
+
+# Uploaded investor logos
+/backend/public/uploads/*
+!/backend/public/uploads/.gitkeep
+# Temporary files
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+
+# Frontend dependencies and build files
+node_modules/
+dist/
+build/
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Runtime files
+/backend/storage/*
+!/backend/storage/.gitkeep

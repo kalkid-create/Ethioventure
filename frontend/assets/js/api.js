@@ -5,10 +5,17 @@
 
 "use strict";
 
+const frontendPath = window.location.pathname;
+const frontendMarker = "/frontend/";
+const frontendMarkerIndex = frontendPath.indexOf(frontendMarker);
+const projectPath = frontendMarkerIndex >= 0
+    ? frontendPath.slice(0, frontendMarkerIndex)
+    : "";
+
 const EVApi = {
 
     // Backend API base URL
-    baseURL: "/backend/api",
+    baseURL: `${projectPath}/backend/api`,
 
     // Default request headers
     defaultHeaders: {
@@ -74,9 +81,16 @@ const EVApi = {
             }
 
             if (!response.ok) {
+                const validationErrors = data.errors &&
+                    typeof data.errors === "object"
+                    ? Object.values(data.errors)[0]
+                    : null;
 
                 const error = new Error(
-                    data.message || `Request failed (${response.status}).`
+                    data.message ||
+                    validationErrors ||
+                    data.error ||
+                    `Request failed (${response.status}).`
                 );
 
                 error.status = response.status;
@@ -166,9 +180,24 @@ const EVApi = {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(
-                    data.message || "File upload failed."
+                const validationErrors = data.errors &&
+                    typeof data.errors === "object"
+                    ? Object.values(data.errors)[0]
+                    : null;
+                const error = new Error(
+                    data.message ||
+                    validationErrors ||
+                    data.error ||
+                    `File upload failed (${response.status}).`
                 );
+                error.status = response.status;
+                error.data = data;
+
+                if (response.status === 401) {
+                    this.handleUnauthorized();
+                }
+
+                throw error;
             }
 
             return data;
@@ -196,8 +225,8 @@ const EVApi = {
         this.removeToken();
 
         if (!window.location.pathname.includes("/auth/")) {
-            const resolvedPath = window.location.pathname.includes("/frontend/")
-                ? "/frontend/pages/auth/login.html"
+            const resolvedPath = frontendMarkerIndex >= 0
+                ? `${projectPath}/frontend/pages/auth/login.html`
                 : "/pages/auth/login.html";
             window.location.href = resolvedPath;
         }

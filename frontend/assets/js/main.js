@@ -228,8 +228,10 @@ const EthioVenture = {
         const normalizedPath = String(path).replace(/^\/+/, "");
         const pathname = window.location.pathname.replace(/\\/g, "/");
 
-        if (pathname.includes("/frontend/")) {
-            return `/frontend/${normalizedPath}`;
+        const frontendIndex = pathname.indexOf("/frontend/");
+        if (frontendIndex >= 0) {
+            const projectPath = pathname.slice(0, frontendIndex);
+            return `${projectPath}/frontend/${normalizedPath}`;
         }
 
         if (normalizedPath.startsWith("frontend/")) {

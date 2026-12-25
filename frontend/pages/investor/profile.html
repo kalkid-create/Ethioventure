@@ -25,7 +25,7 @@
                 <a class="nav-link active" href="profile.html" aria-current="page"><span class="nav-icon" aria-hidden="true">02</span><span>Investor profile</span></a>
                 <a class="nav-link" href="explore-startups.html"><span class="nav-icon" aria-hidden="true">03</span><span>Explore startups</span></a>
                 <a class="nav-link" href="investments.html"><span class="nav-icon" aria-hidden="true">04</span><span>Investments</span></a>
-                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>AI matches</span></a>
+                <a class="nav-link" href="matches.html"><span class="nav-icon" aria-hidden="true">05</span><span>Matches</span></a>
                 <span class="sidebar-section-title">Account</span>
                 <a class="nav-link" href="../messages/index.html"><span class="nav-icon" aria-hidden="true">06</span><span>Messages</span></a>
                 <a class="nav-link" href="../notifications/index.html"><span class="nav-icon" aria-hidden="true">07</span><span>Notifications</span></a>
@@ -40,19 +40,20 @@
                     <h1>Investor profile</h1>
                     <p>Your profile helps startups understand your investment focus.</p>
                 </div>
-                <div class="topbar-actions"><a class="btn btn-primary" href="edit-profile.html">Edit profile</a></div>
+                <div class="topbar-actions"><a class="btn btn-primary" href="edit-profile.html" data-investor-owner-only>Edit profile</a></div>
             </header>
 
+            <div data-investor-message class="alert" role="status" aria-live="polite" hidden></div>
             <section class="investor-profile-header" aria-labelledby="investor-profile-name">
                 <div class="investor-identity">
-                    <div class="investor-avatar"><img src="../../assets/images/logo/ethio-venture.png" data-investor-avatar alt="Investor profile"></div>
+                    <div class="investor-avatar"><img data-investor-avatar alt="Investor profile image" hidden></div>
                     <div class="investor-identity-info">
                         <h2 id="investor-profile-name" data-investor-name>Your name</h2>
                         <p><span data-investor-field="organization">Organization details load from your profile.</span></p>
                     </div>
                 </div>
                 <div class="investor-profile-actions">
-                    <a class="btn btn-outline" href="edit-profile.html">Edit profile</a>
+                    <a class="btn btn-outline" href="edit-profile.html" data-investor-owner-only>Edit profile</a>
                     <a class="btn btn-primary" href="explore-startups.html">Explore startups</a>
                 </div>
             </section>
@@ -63,10 +64,12 @@
                     <dl class="investor-info-grid">
                         <div class="investor-info-item"><dt>Name</dt><dd><strong data-investor-field="name">Loading…</strong></dd></div>
                         <div class="investor-info-item"><dt>Organization</dt><dd><strong data-investor-field="organization">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Investor type</dt><dd><strong data-investor-field="investor_type">Loading…</strong></dd></div>
                         <div class="investor-info-item"><dt>Location</dt><dd><strong data-investor-field="location">Loading…</strong></dd></div>
-                        <div class="investor-info-item"><dt>Primary industry</dt><dd><strong data-investor-field="industry">Loading…</strong></dd></div>
                         <div class="investor-info-item"><dt>Website</dt><dd><strong data-investor-field="website">Loading…</strong></dd></div>
-                        <div class="investor-info-item"><dt>Investment stage</dt><dd><strong data-investor-field="investment_stage">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Preferred industries</dt><dd><strong data-investor-field="preferred_industries">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Preferred stages</dt><dd><strong data-investor-field="preferred_stages">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Preferred locations</dt><dd><strong data-investor-field="preferred_locations">Loading…</strong></dd></div>
                     </dl>
                 </div>
             </section>
@@ -81,20 +84,28 @@
                 <div class="dashboard-card"><p class="investor-description" data-investor-field="investment_interests" aria-live="polite">Loading investment interests…</p></div>
             </section>
 
+            <section class="dashboard-section" aria-labelledby="investor-preferences-title">
+                <div class="dashboard-section-header"><h2 id="investor-preferences-title">Preferred funding stages</h2></div>
+                <div class="dashboard-card"><p class="investor-description" data-investor-field="investment_stage" aria-live="polite">Loading preferred stages…</p></div>
+            </section>
+
             <section class="dashboard-section" aria-labelledby="capacity-profile-title">
                 <div class="dashboard-section-header"><h2 id="capacity-profile-title">Funding capacity</h2></div>
                 <div class="investment-capacity-card">
-                    <p>Typical investment range</p>
+                    <p>Typical investment range (USD)</p>
                     <h2 data-investor-field="investment_range">Loading…</h2>
-                    <span>Amounts and currency are supplied by your investor profile.</span>
+                    <span>Range is based on the minimum and maximum amounts saved in your profile.</span>
                 </div>
             </section>
 
-            <section class="dashboard-section" aria-labelledby="investor-contact-title">
+            <section class="dashboard-section" aria-labelledby="investor-contact-title" data-investor-private>
                 <div class="dashboard-section-header"><h2 id="investor-contact-title">Contact information</h2></div>
                 <div class="dashboard-card">
-                    <p>Update your registered email and phone in <a class="text-green" href="edit-profile.html">Edit profile</a>.</p>
-                    <p class="page-subtitle mt-2">Account contact details are managed by your profile service.</p>
+                    <dl class="investor-info-grid">
+                        <div class="investor-info-item"><dt>Account email</dt><dd><strong data-investor-field="email">Loading…</strong></dd></div>
+                        <div class="investor-info-item"><dt>Phone</dt><dd><strong data-investor-field="contact_phone">Loading…</strong></dd></div>
+                    </dl>
+                    <p class="page-subtitle mt-2"><a class="text-green" href="edit-profile.html" data-investor-owner-only>Edit contact information</a></p>
                 </div>
             </section>
             <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>

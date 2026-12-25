@@ -26,7 +26,8 @@
             industry: "",
             fundingStage: "",
             location: "",
-            minScore: 0
+            minScore: 0,
+            search: ""
         },
 
         matches: [],
@@ -60,7 +61,7 @@
         /**
          * Format currency.
          */
-        formatCurrency(amount, currency = "USD") {
+        formatCurrency(amount, currency = "ETB") {
             const value = Number(amount);
 
             if (!Number.isFinite(value)) return "Not specified";
@@ -175,12 +176,9 @@
                 card.className = "matching-card";
 
                 const name = document.createElement("h3");
-
-                name.textContent =
-                    match.startup_name ||
-                    match.investor_name ||
-                    match.name ||
-                    "Recommended Match";
+                name.textContent = match.counterparty_type === "investor"
+                    ? match.investor_name || match.name || "Investor"
+                    : match.startup_name || match.name || "Startup";
 
                 const industry = document.createElement("p");
                 industry.textContent =
@@ -190,7 +188,9 @@
                 const location = document.createElement("p");
                 location.textContent =
                     "Location: " +
-                    (match.location || "Not specified");
+                    ((match.counterparty_type === "investor"
+                        ? match.investor_location
+                        : match.location) || "Not specified");
 
                 const score = this.getScore(match);
 
@@ -216,28 +216,90 @@
                 progress.appendChild(progressBar);
 
                 const reason = document.createElement("p");
-                reason.textContent =
-                    match.reason ||
-                    match.explanation ||
-                    "Match explanation not provided.";
+                reason.className = "match-reason";
+                reason.textContent = this.matchReason(match);
 
                 const button = document.createElement("button");
                 button.type = "button";
                 button.textContent = "View Match Details";
                 button.dataset.matchId = match.id ?? "";
 
-                card.append(
-                    name,
-                    industry,
-                    location,
-                    scoreLabel,
-                    progress,
-                    reason,
-                    button
-                );
+                const compatibility = document.createElement("p");
+                compatibility.className = "match-compatibility-summary";
+                compatibility.textContent = this.compatibilitySummary(match);
+                card.append(name, industry, location, scoreLabel, progress);
+                if (reason.textContent) card.appendChild(reason);
+                if (compatibility.textContent) card.appendChild(compatibility);
+                const actions = document.createElement("div");
+                actions.className = "matching-card-actions";
+                const profileLink = this.counterpartyLink(match);
+                if (profileLink) actions.appendChild(profileLink);
+                actions.appendChild(button);
+                card.appendChild(actions);
 
                 container.appendChild(card);
             });
+        },
+
+        matchReason(match) {
+            if (match.reasons && typeof match.reasons === "object") {
+                return Object.entries(match.reasons)
+                    .map(([criterion, reason]) =>
+                        `${this.criterionLabel(criterion)}: ${reason}`
+                    )
+                    .join(" ");
+            }
+
+            return match.reason || match.explanation || "";
+        },
+
+        criterionLabel(criterion) {
+            return ({
+                industry: "Industry",
+                stage: "Funding stage",
+                investment: "Investment amount",
+                location: "Location"
+            })[criterion] || criterion;
+        },
+
+        compatibilitySummary(match) {
+            const values = match.compatibility || {
+                industry: match.industry_score ?? match.industry_compatibility,
+                stage: match.stage_score,
+                investment: match.investment_score,
+                location: match.location_score ?? match.location_compatibility
+            };
+            return Object.entries(values)
+                .filter(([, value]) => value !== null && value !== undefined)
+                .map(([criterion, value]) =>
+                    `${this.criterionLabel(criterion)} ${Number(value)}%`
+                )
+                .join(" · ");
+        },
+
+        counterpartyLink(match) {
+            let path;
+            let label;
+            if (match.counterparty_type === "startup" && match.startup_id) {
+                path = `pages/startup/profile.html?id=${encodeURIComponent(match.startup_id)}`;
+                label = "View startup";
+            } else if (match.counterparty_type === "investor" && match.investor_id) {
+                path = `pages/investor/profile.html?id=${encodeURIComponent(match.investor_id)}`;
+                label = "View investor";
+            } else if (match.startup_name && match.startup_id) {
+                path = `pages/startup/profile.html?id=${encodeURIComponent(match.startup_id)}`;
+                label = "View startup";
+            } else if (match.investor_id) {
+                path = `pages/investor/profile.html?id=${encodeURIComponent(match.investor_id)}`;
+                label = "View investor";
+            }
+            if (!path) return null;
+
+            const link = document.createElement("a");
+            link.className = "btn btn-outline btn-sm";
+            link.href = window.EthioVenture.resolveFrontendPath(path);
+            link.textContent = label;
+            return link;
         },
 
         /**
@@ -289,6 +351,16 @@
                     match.funding_stage || match.investment_stage || ""
                 ).toLowerCase();
                 const location = String(match.location || "").toLowerCase();
+                const searchText = [
+                    match.startup_name,
+                    match.investor_name,
+                    match.firm,
+                    match.investor_type,
+                    match.industry,
+                    match.location,
+                    match.reason,
+                    JSON.stringify(match.reasons || {})
+                ].join(" ").toLowerCase();
 
                 const industryMatches =
                     !this.filters.industry ||
@@ -306,12 +378,15 @@
                 const scoreMatches = score === null
                     ? this.filters.minScore === 0
                     : score >= this.filters.minScore;
+                const searchMatches = !this.filters.search ||
+                    searchText.includes(this.filters.search.toLowerCase());
 
                 return (
                     industryMatches &&
                     stageMatches &&
                     locationMatches &&
-                    scoreMatches
+                    scoreMatches &&
+                    searchMatches
                 );
             });
 
@@ -358,12 +433,22 @@
 
             document.addEventListener("input", (event) => {
                 const input = event.target.closest(
-                    '[data-match-filter="location"]'
+                    "[data-match-search], [data-match-filter='location'], [data-match-filter='minScore']"
                 );
-
                 if (!input) return;
 
-                this.filters.location = input.value.trim();
+                if (input.matches("[data-match-search]")) {
+                    this.filters.search = input.value.trim();
+                } else if (input.dataset.matchFilter === "location") {
+                    this.filters.location = input.value.trim();
+                } else {
+                    this.filters.minScore = Number(input.value) || 0;
+                    const output = document.querySelector("#match-score-value");
+                    if (output) {
+                        output.value = input.value;
+                        output.textContent = input.value;
+                    }
+                }
                 this.applyFilters();
             });
         },
@@ -394,7 +479,13 @@
                     "Matching recommendations refreshed."
                 );
 
-                await this.loadMatches();
+                if (Array.isArray(response?.items)) {
+                    this.matches = response.items;
+                    this.updateSummary(this.matches);
+                    this.applyFilters();
+                } else {
+                    await this.loadMatches();
+                }
             } catch (error) {
                 this.showMessage(
                     error.message || "Unable to refresh matches.",
@@ -453,19 +544,60 @@
             }
 
             const fields = {
-                name: match.startup_name || match.investor_name || match.name,
+                name: match.counterparty_type === "investor"
+                    ? match.investor_name || match.name
+                    : match.startup_name || match.name,
                 industry: match.industry,
                 location: match.location,
                 score: this.getScore(match) === null
                     ? "Unavailable"
                     : `${this.getScore(match)}%`,
-                reason: match.reason || match.explanation,
+                reason: this.matchReason(match),
                 funding_stage: match.funding_stage,
                 funding_goal: this.formatCurrency(
                     match.funding_goal,
-                    match.currency || "USD"
+                    match.currency || "ETB"
                 )
             };
+
+            const profileLink = modal.querySelector(
+                "[data-match-detail-profile], [data-match-detail-startup]"
+            );
+            if (profileLink) {
+                const link = this.counterpartyLink(match);
+                profileLink.hidden = !link;
+                if (link) {
+                    profileLink.href = link.href;
+                    profileLink.textContent = link.textContent;
+                } else {
+                    profileLink.removeAttribute("href");
+                }
+            }
+
+            const context = {
+                startup_name: match.startup?.name || match.startup_name,
+                industry: match.startup?.industry || match.industry,
+                location: match.startup?.location || match.location,
+                investor_name: match.investor?.name || match.investor_name,
+                investment_interests: match.investor?.interests || match.investment_interests,
+                investor_location: match.investor?.location || match.investor_location,
+                investment_capacity: this.investmentCapacity(match.investor?.investment_capacity)
+            };
+            Object.entries(context).forEach(([key, value]) => {
+                document.querySelectorAll(`[data-match-context="${key}"]`).forEach((element) => {
+                    element.textContent = value || "Not provided";
+                });
+            });
+
+            Object.entries(match.compatibility || {}).forEach(([criterion, value]) => {
+                document.querySelectorAll(`[data-match-compatibility="${criterion}"]`).forEach((output) => {
+                    const progress = output.previousElementSibling;
+                    const percentage = Number(value);
+                    if (!Number.isFinite(percentage)) return;
+                    progress.value = Math.max(0, Math.min(100, percentage));
+                    output.textContent = `${percentage}%`;
+                });
+            });
 
             Object.entries(fields).forEach(([key, value]) => {
                 modal.querySelectorAll(
@@ -477,6 +609,22 @@
 
             modal.hidden = false;
             modal.classList.add("active");
+        },
+
+        investmentCapacity(range) {
+            if (!range || typeof range !== "object") return "";
+            const minimum = range.minimum;
+            const maximum = range.maximum;
+            const hasMinimum = Number(minimum) > 0;
+            const hasMaximum = Number(maximum) > 0;
+            if (!hasMinimum && !hasMaximum) return "";
+            const lower = hasMinimum
+                ? this.formatCurrency(minimum, "USD")
+                : "No minimum";
+            const upper = !hasMaximum
+                ? "No maximum"
+                : this.formatCurrency(maximum, "USD");
+            return `${lower} – ${upper}`;
         },
 
         /**
@@ -534,7 +682,7 @@
                 this.loadMatches();
             }
 
-            console.log("Ethio Venture AI matching initialized.");
+            console.log("Ethio Venture saved matches initialized.");
         }
     };
 

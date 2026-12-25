@@ -1,85 +1,96 @@
-
 /* =========================================================
    ETHIO VENTURE - INVESTOR
-   File: frontend/assets/js/investor.js
-
-   Handles:
-   - Investor profile
-   - Explore startups
-   - Investment opportunities
-   - Investment tracking
-   - Startup matches
+   Handles investor profiles, startup discovery, investments,
+   and database-backed matches.
    ========================================================= */
 
 (function () {
     "use strict";
 
-    const Investor = {
+    const industryLabels = {
+        agriculture: "Agriculture",
+        "climate-energy": "Climate and energy",
+        education: "Education",
+        finance: "Financial services",
+        healthcare: "Healthcare",
+        technology: "Technology",
+        other: "Other"
+    };
+    const stageLabels = {
+        idea: "Idea / validation",
+        "pre-seed": "Pre-seed",
+        seed: "Seed",
+        "series-a": "Series A",
+        growth: "Growth"
+    };
+    const typeLabels = {
+        angel: "Angel investor",
+        "venture-capital": "Venture capital",
+        "private-equity": "Private equity",
+        impact: "Impact investor",
+        corporate: "Corporate investor",
+        other: "Other"
+    };
 
+    const Investor = {
         endpoints: {
-            profile: "/investor/profile",
+            profile: "/investors/profile",
+            createProfile: "/investors/create",
+            updateProfile: "/investors/update",
+            profileImage: "/investors/profile-image",
+            dashboard: "/investors/dashboard",
             startups: "/startups",
-            investments: "/investor/investments",
-            matches: "/matches",
-            interests: "/investor/interests"
+            investments: "/investors/investments",
+            matches: "/investors/matches"
         },
 
-        /**
-         * Display a message.
-         */
+        currentProfile: null,
+        publicProfileView: false,
+        startupSearchTimer: null,
+
         showMessage(message, type = "success") {
+            let box = document.querySelector("[data-investor-message]");
+            if (box) {
+                box.textContent = message;
+                box.className = `alert alert-${type === "error" ? "danger" : type}`;
+                box.hidden = false;
+                return;
+            }
+
             if (
                 window.EthioVenture &&
                 typeof window.EthioVenture.showToast === "function"
             ) {
                 window.EthioVenture.showToast(message, type);
-                return;
             }
-
-            let box = document.querySelector(
-                "[data-investor-message]"
-            );
-
-            if (!box) {
-                box = document.createElement("div");
-                box.setAttribute("data-investor-message", "");
-                document.body.appendChild(box);
-            }
-
-            box.textContent = message;
-            box.className = `investor-message ${type}`;
         },
 
-        /**
-         * Format currency.
-         */
-        formatCurrency(amount, currency = "USD") {
+        formatCurrency(amount, currency = "ETB") {
             const value = Number(amount);
+            if (!Number.isFinite(value)) return "Not specified";
 
-            if (!Number.isFinite(value)) return "N/A";
-
-            try {
-                return new Intl.NumberFormat("en-US", {
-                    style: "currency",
-                    currency: currency,
-                    maximumFractionDigits: 2
-                }).format(value);
-            } catch (error) {
-                return `${currency} ${value.toLocaleString()}`;
-            }
+            return new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency,
+                maximumFractionDigits: 2
+            }).format(value);
         },
 
-        /**
-         * Format dates.
-         */
+        formatRange(profile) {
+            const minimum = Number(profile.investment_range_min);
+            const maximum = profile.investment_range_max;
+            if (!Number.isFinite(minimum)) return "Not specified";
+
+            const lower = this.formatCurrency(minimum, "USD");
+            return maximum === null || maximum === ""
+                ? `${lower}+`
+                : `${lower} – ${this.formatCurrency(maximum, "USD")}`;
+        },
+
         formatDate(value) {
             if (!value) return "Not specified";
-
             const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return "Not specified";
-            }
+            if (Number.isNaN(date.getTime())) return "Not specified";
 
             return date.toLocaleDateString(undefined, {
                 year: "numeric",
@@ -88,185 +99,362 @@
             });
         },
 
-        /**
-         * Load investor profile.
-         */
+        imageUrl(filename) {
+            const root = window.EVApi.baseURL.replace(
+                /\/api\/?$/,
+                "/public/uploads/investor-logos/"
+            );
+            return root + encodeURIComponent(filename);
+        },
+
         async loadProfile() {
-            if (!window.EVApi) return;
+            if (!window.EVApi) return null;
+
+            const form = document.querySelector('[data-investor-form="profile"]');
+            const profileId = form
+                ? null
+                : new URLSearchParams(window.location.search).get("id");
+            this.publicProfileView = Boolean(profileId);
+            this.configureProfileView();
 
             try {
                 const response = await window.EVApi.get(
-                    this.endpoints.profile
+                    profileId
+                        ? `/investors/${encodeURIComponent(profileId)}`
+                        : this.endpoints.profile
                 );
+                const profile = response?.profile || response?.item;
 
-                const profile =
-                    response?.profile ||
-                    response?.data?.profile ||
-                    response?.data;
+                if (!profile || typeof profile !== "object") {
+                    throw new Error("The investor profile service returned an invalid response.");
+                }
 
-                if (!profile || typeof profile !== "object") return;
-
+                this.currentProfile = profile;
                 this.displayProfile(profile);
-
+                this.populateProfileForm(profile);
                 return profile;
             } catch (error) {
-                console.error("Investor profile error:", error);
-                document.querySelectorAll("[data-investor-field], [data-investor-name]").forEach((element) => {
-                    element.textContent = "Unavailable";
-                });
+                if (error.status === 404) {
+                    this.currentProfile = null;
+                    this.displayEmptyProfile();
+                    this.populateProfileForm(error.data?.profile || {});
+                    this.showMessage(
+                        profileId
+                            ? "Investor profile not found."
+                            : "Set up your investor profile to continue.",
+                        profileId ? "error" : "info"
+                    );
+                    return null;
+                }
 
-                this.showMessage(
-                    "Unable to load investor profile.",
-                    "error"
-                );
+                console.error("Investor profile error:", error);
+                this.displayEmptyProfile("Unavailable");
+                this.showMessage(error.message || "Unable to load investor profile.", "error");
+                return null;
             }
         },
 
-        /**
-         * Display investor information.
-         */
+        configureProfileView() {
+            document.querySelectorAll("[data-investor-owner-only]").forEach((element) => {
+                element.hidden = this.publicProfileView;
+            });
+            document.querySelectorAll("[data-investor-private]").forEach((element) => {
+                element.hidden = this.publicProfileView;
+            });
+        },
+
         displayProfile(profile) {
+            const industries = (profile.preferred_industries || [])
+                .map((industry) => industryLabels[industry] || industry);
+            const stages = (profile.preferred_stages || [])
+                .map((stage) => stageLabels[stage] || stage);
             const fields = {
-                name: profile.name || profile.full_name,
-                organization: profile.organization,
-                industry: profile.industry,
+                name: profile.name,
+                organization: profile.firm,
+                investor_type: typeLabels[profile.investor_type] || profile.investor_type,
                 location: profile.location,
-                investment_range: profile.investment_range,
-                investment_stage: profile.investment_stage,
+                website: profile.website,
+                email: profile.email,
+                contact_phone: profile.contact_phone,
+                industry: industries.join(", "),
+                preferred_industries: industries.join(", "),
+                investment_stage: stages.join(", "),
+                preferred_stages: stages.join(", "),
+                preferred_locations: (profile.preferred_locations || []).join(", "),
+                investment_range: this.formatRange(profile),
                 investment_interests: profile.investment_interests,
-                bio: profile.bio,
-                website: profile.website
+                bio: profile.description
             };
 
             Object.entries(fields).forEach(([key, value]) => {
                 document.querySelectorAll(
                     `[data-investor-field="${key}"]`
                 ).forEach((element) => {
-                    element.textContent = value ?? "Not provided";
+                    element.textContent = value || "Not provided";
                 });
             });
 
-            document.querySelectorAll(
-                "[data-investor-name]"
-            ).forEach((element) => {
-                element.textContent =
-                    profile.name ||
-                    profile.full_name ||
-                    "Your Name";
+            document.querySelectorAll("[data-investor-name]").forEach((element) => {
+                element.textContent = profile.name || "Your name";
+            });
+
+            document.querySelectorAll("[data-investor-avatar]").forEach((element) => {
+                if (profile.profile_image_path) {
+                    element.src = this.imageUrl(profile.profile_image_path);
+                    element.alt = "Investor profile image";
+                    element.hidden = false;
+                } else {
+                    element.removeAttribute("src");
+                    element.hidden = true;
+                }
             });
 
             document.querySelectorAll(
-                "[data-investor-avatar]"
+                "[data-investor-stat='profile_completion']"
             ).forEach((element) => {
-                if (profile.avatar) {
-                    element.src = profile.avatar;
-                    element.alt = "Investor profile";
+                element.textContent = `${Number(profile.profile_completion) || 0}%`;
+            });
+            document.querySelectorAll("[data-investor-website]").forEach((element) => {
+                if (profile.website) {
+                    element.href = profile.website;
+                    element.hidden = false;
+                } else {
+                    element.removeAttribute("href");
+                    element.hidden = true;
                 }
             });
         },
 
-        /**
-         * Update investor profile.
-         *
-         * HTML:
-         * <form data-investor-form="profile">
-         */
-        async updateProfile(form) {
-            if (!window.EVApi) {
-                this.showMessage("API helper is not available.", "error");
-                return;
-            }
+        displayEmptyProfile(value = "Not provided") {
+            document.querySelectorAll("[data-investor-field]").forEach((element) => {
+                element.textContent = value;
+            });
+            document.querySelectorAll("[data-investor-name]").forEach((element) => {
+                element.textContent = value === "Unavailable" ? value : "Your name";
+            });
+            document.querySelectorAll("[data-investor-avatar]").forEach((element) => {
+                element.removeAttribute("src");
+                element.hidden = true;
+            });
+            document.querySelectorAll(
+                "[data-investor-stat='profile_completion']"
+            ).forEach((element) => {
+                element.textContent = "0%";
+            });
+        },
 
-            if (!form.reportValidity()) return;
+        populateProfileForm(profile) {
+            const form = document.querySelector('[data-investor-form="profile"]');
+            if (!form) return;
 
-            const formData = new FormData(form);
-            const data = {};
-
-            formData.forEach((value, key) => {
-                data[key] = value;
+            const values = {
+                name: profile.name || "",
+                organization: profile.firm || "",
+                email: profile.email || "",
+                contact_phone: profile.contact_phone || "",
+                location: profile.location || "",
+                website: profile.website || "",
+                investor_type: profile.investor_type || "",
+                description: profile.description || "",
+                investment_interests: profile.investment_interests || "",
+                investment_range_min: profile.investment_range_min ?? "",
+                investment_range_max: profile.investment_range_max ?? "",
+                preferred_locations: (profile.preferred_locations || []).join("; ")
+            };
+            Object.entries(values).forEach(([name, value]) => {
+                const field = form.elements.namedItem(name);
+                if (field && field.type !== "file") field.value = value;
             });
 
-            const endpoint =
-                form.dataset.endpoint || this.endpoints.profile;
+            this.setCheckboxValues(form, "preferred_industries[]", profile.preferred_industries || []);
+            this.setCheckboxValues(form, "preferred_stages[]", profile.preferred_stages || []);
 
-            const button = form.querySelector(
-                'button[type="submit"]'
-            );
+            const submit = form.querySelector('button[type="submit"]');
+            if (submit) {
+                submit.textContent = this.currentProfile
+                    ? "Save changes"
+                    : "Create investor profile";
+            }
 
-            if (button) button.disabled = true;
+            const preview = form.querySelector("[data-investor-image-preview]");
+            if (preview) {
+                if (profile.profile_image_path) {
+                    preview.src = this.imageUrl(profile.profile_image_path);
+                    preview.hidden = false;
+                } else {
+                    preview.removeAttribute("src");
+                    preview.hidden = true;
+                }
+            }
+        },
 
+        setCheckboxValues(form, name, selectedValues) {
+            const selected = new Set(selectedValues);
+            form.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
+                input.checked = selected.has(input.value);
+            });
+        },
+
+        async updateProfile(form) {
+            if (!window.EVApi || !form.reportValidity()) return;
+
+            const data = {};
+            new FormData(form).forEach((value, key) => {
+                if (value instanceof File) return;
+
+                if (key.endsWith("[]")) {
+                    const field = key.slice(0, -2);
+                    data[field] = data[field] || [];
+                    data[field].push(value);
+                } else {
+                    data[key] = value;
+                }
+            });
+            data.preferred_locations = String(data.preferred_locations || "")
+                .split(";")
+                .map((value) => value.trim())
+                .filter(Boolean);
+
+            const button = form.querySelector('button[type="submit"]');
+            const originalLabel = button?.textContent || "";
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Saving…";
+            }
+
+            let saved = false;
             try {
-                const response = await window.EVApi.put(
-                    endpoint,
-                    data
-                );
+                const response = this.currentProfile
+                    ? await window.EVApi.put(this.endpoints.updateProfile, data)
+                    : await window.EVApi.post(this.endpoints.createProfile, data);
+                this.currentProfile = response?.profile || null;
+                saved = true;
 
+                const imageInput = form.elements.namedItem("profile_image");
+                if (imageInput?.files?.[0]) {
+                    const imageData = new FormData();
+                    imageData.append("profile_image", imageInput.files[0]);
+                    const imageResponse = await window.EVApi.upload(
+                        this.endpoints.profileImage,
+                        imageData
+                    );
+                    this.currentProfile = imageResponse?.profile || this.currentProfile;
+                    imageInput.value = "";
+                }
+
+                if (!this.currentProfile) {
+                    throw new Error("The investor profile was saved but the response was incomplete.");
+                }
+
+                this.displayProfile(this.currentProfile);
+                this.populateProfileForm(this.currentProfile);
                 this.showMessage(
-                    response?.message ||
-                    "Investor profile updated successfully."
+                    response?.message || "Investor profile saved successfully.",
+                    "success"
                 );
-
-                await this.loadProfile();
             } catch (error) {
                 this.showMessage(
-                    error.message || "Unable to update profile.",
+                    saved
+                        ? `Profile saved, but a follow-up operation failed: ${error.message}`
+                        : error.message || "Unable to save investor profile.",
                     "error"
                 );
             } finally {
-                if (button) button.disabled = false;
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = this.currentProfile
+                        ? "Save changes"
+                        : originalLabel;
+                }
             }
         },
 
-        /**
-         * Load available startups.
-         *
-         * HTML:
-         * <div data-investor-startups></div>
-         */
+        async loadDashboard() {
+            try {
+                const response = await window.EVApi.get(this.endpoints.dashboard);
+                if (response.profile) {
+                    this.currentProfile = response.profile;
+                    this.displayProfile(response.profile);
+                } else {
+                    this.displayEmptyProfile();
+                    if (response.user?.name) {
+                        document.querySelectorAll("[data-investor-name]").forEach((element) => {
+                            element.textContent = response.user.name;
+                        });
+                    }
+                    this.showMessage(
+                        "Complete your investor profile to personalize your dashboard.",
+                        "info"
+                    );
+                }
+
+                const stats = response.stats || {};
+                const formatted = {
+                    profile_completion: `${Number(stats.profile_completion) || 0}%`,
+                    total_invested: this.formatCurrency(stats.total_invested || 0),
+                    investment_count: String(Number(stats.investment_count) || 0),
+                    match_count: String(Number(stats.match_count) || 0),
+                    funding_opportunity_count: String(
+                        Number(stats.funding_opportunity_count) || 0
+                    )
+                };
+                Object.entries(formatted).forEach(([key, value]) => {
+                    document.querySelectorAll(
+                        `[data-investor-stat="${key}"]`
+                    ).forEach((element) => {
+                        element.textContent = value;
+                    });
+                });
+                if (document.querySelector("[data-investor-matches]")) {
+                    await this.loadMatches();
+                }
+            } catch (error) {
+                console.error("Investor dashboard error:", error);
+                this.showMessage(error.message || "Unable to load investor dashboard.", "error");
+            }
+        },
+
         async loadStartups() {
             if (!window.EVApi) return;
-
-            const container = document.querySelector(
-                "[data-investor-startups]"
-            );
-
+            const container = document.querySelector("[data-investor-startups]");
             if (!container) return;
 
+            const params = new URLSearchParams();
+            const filters = {
+                search: document.querySelector("[data-investor-filter='search']")?.value.trim(),
+                industry: document.querySelector("[data-investor-filter='industry']")?.value,
+                location: document.querySelector("[data-investor-filter='location']")?.value.trim(),
+                stage: document.querySelector("[data-investor-filter='stage']")?.value
+            };
+            Object.entries(filters).forEach(([key, value]) => {
+                if (value && value !== "all") params.set(key, value);
+            });
+
+            container.setAttribute("aria-busy", "true");
+            container.textContent = "Loading startup profiles…";
             try {
-                const response = await window.EVApi.get(
-                    this.endpoints.startups
-                );
-
-                const startups =
-                    response?.items ||
-                    response?.data?.items ||
-                    response?.startups ||
-                    response?.data?.startups ||
-                    response?.data ||
-                    [];
-
+                const endpoint = params.size
+                    ? `${this.endpoints.startups}?${params.toString()}`
+                    : this.endpoints.startups;
+                const response = await window.EVApi.get(endpoint);
+                const startups = response?.items;
                 if (!Array.isArray(startups)) {
-                    throw new Error("The startup service returned an invalid response.");
+                    throw new Error("The startup discovery service returned an invalid response.");
                 }
 
                 this.displayStartups(startups, container);
-                container.setAttribute("aria-busy", "false");
             } catch (error) {
                 console.error("Startup loading error:", error);
-
-                container.textContent = "Unable to load startups.";
+                container.textContent = error.message || "Unable to load startups.";
+            } finally {
                 container.setAttribute("aria-busy", "false");
             }
         },
 
-        /**
-         * Display startup cards.
-         */
         displayStartups(startups, container) {
             container.replaceChildren();
-
             if (startups.length === 0) {
-                container.textContent = "No startups available.";
+                container.textContent = "No startups match these filters.";
                 return;
             }
 
@@ -274,99 +462,67 @@
                 const card = document.createElement("article");
                 card.className = "startup-card";
 
-                const name = document.createElement("h3");
-                name.textContent =
-                    startup.name ||
-                    startup.startup_name ||
-                    "Startup";
-
+                const heading = document.createElement("h3");
+                heading.textContent = startup.name || "Startup";
                 const industry = document.createElement("p");
                 industry.textContent =
-                    startup.industry || "Industry not specified";
-
+                    industryLabels[startup.industry] || startup.industry || "Industry not specified";
                 const location = document.createElement("p");
-                location.textContent =
-                    startup.location || "Location not specified";
-
+                location.textContent = startup.location || "Location not specified";
+                const stage = document.createElement("p");
+                stage.textContent =
+                    stageLabels[startup.funding_stage] || startup.funding_stage || "Stage not specified";
                 const description = document.createElement("p");
-                description.textContent =
-                    startup.description || "";
-
+                description.className = "startup-card-description";
+                description.textContent = startup.description || "No description provided.";
                 const funding = document.createElement("p");
-                funding.textContent =
-                    "Funding goal: " +
-                    this.formatCurrency(
-                        startup.funding_goal,
-                        startup.currency || "USD"
-                    );
-
+                funding.textContent = Number(startup.funding_goal) > 0
+                    ? `Funding goal: ${this.formatCurrency(startup.funding_goal)}`
+                    : "Funding goal not specified";
                 const button = document.createElement("button");
                 button.type = "button";
-                button.textContent = "View Startup";
-                button.dataset.viewStartup = startup.id ?? "";
+                button.className = "btn btn-outline btn-sm";
+                button.textContent = "View startup";
+                button.dataset.viewStartup = startup.id;
 
-                card.append(
-                    name,
-                    industry,
-                    location,
-                    description,
-                    funding,
-                    button
-                );
-
+                card.append(heading, industry, location, stage, description, funding, button);
                 container.appendChild(card);
             });
         },
 
-        /**
-         * Load investor's investments.
-         *
-         * HTML:
-         * <div data-investor-investments></div>
-         */
         async loadInvestments() {
-            if (!window.EVApi) return;
-
-            const container = document.querySelector(
-                "[data-investor-investments]"
-            );
-
+            const container = document.querySelector("[data-investor-investments]");
             if (!container) return;
 
             try {
-                const response = await window.EVApi.get(
-                    this.endpoints.investments
-                );
-
-                const investments =
-                    response?.items ||
-                    response?.data?.items ||
-                    response?.investments ||
-                    response?.data?.investments ||
-                    response?.data ||
-                    [];
-
-                if (!Array.isArray(investments)) {
+                const response = await window.EVApi.get(this.endpoints.investments);
+                if (!Array.isArray(response?.items)) {
                     throw new Error("The investment service returned an invalid response.");
                 }
-
-                this.displayInvestments(investments, container);
-                container.setAttribute("aria-busy", "false");
+                this.displayInvestments(response.items, container);
+                const completed = response.items
+                    .filter((investment) => investment.status === "completed")
+                    .reduce((sum, investment) => sum + (Number(investment.amount) || 0), 0);
+                const pendingOrApproved = response.items.filter((investment) =>
+                    ["pending", "approved"].includes(
+                        String(investment.status || "").toLowerCase()
+                    )
+                ).length;
+                this.setStats({
+                    total_invested: this.formatCurrency(completed),
+                    investment_count: String(response.items.length),
+                    pending_investment_count: String(pendingOrApproved)
+                });
             } catch (error) {
                 console.error("Investment loading error:", error);
-
-                container.textContent =
-                    "Unable to load investment records.";
+                container.textContent = error.message || "Unable to load investment records.";
+            } finally {
                 container.setAttribute("aria-busy", "false");
             }
         },
 
-        /**
-         * Display investment records.
-         */
         displayInvestments(investments, container) {
             container.replaceChildren();
-
             if (investments.length === 0) {
                 container.textContent = "No investments recorded yet.";
                 return;
@@ -375,242 +531,187 @@
             investments.forEach((investment) => {
                 const card = document.createElement("article");
                 card.className = "investment-card";
-
-                const startup = document.createElement("h3");
-                startup.textContent =
-                    investment.startup_name || "Startup";
-
+                const heading = document.createElement("h3");
+                heading.textContent = investment.startup_name || "Startup";
                 const amount = document.createElement("p");
-                amount.textContent = this.formatCurrency(
-                    investment.amount,
-                    investment.currency || "USD"
-                );
-
+                amount.textContent = this.formatCurrency(investment.amount);
                 const status = document.createElement("span");
-                status.textContent =
-                    investment.status || "Pending";
-
-                status.className = `status-badge ${
-                    String(investment.status || "pending").toLowerCase()
-                }`;
-
+                status.className = `status-badge ${String(investment.status || "pending").toLowerCase()}`;
+                status.textContent = investment.status || "Pending";
                 const date = document.createElement("small");
-                date.textContent =
-                    "Date: " + this.formatDate(investment.created_at);
-
-                card.append(startup, amount, status, date);
+                date.textContent = `Date: ${this.formatDate(investment.created_at)}`;
+                card.append(heading, amount, status, date);
                 container.appendChild(card);
             });
         },
 
-        /**
-         * Load AI startup matches.
-         *
-         * HTML:
-         * <div data-investor-matches></div>
-         */
         async loadMatches() {
-            if (!window.EVApi) return;
-
-            const container = document.querySelector(
-                "[data-investor-matches]"
-            );
-
+            const container = document.querySelector("[data-investor-matches]");
             if (!container) return;
 
             try {
-                const response = await window.EVApi.get(
-                    this.endpoints.matches
-                );
-
-                const matches =
-                    response?.items ||
-                    response?.data?.items ||
-                    response?.matches ||
-                    response?.data?.matches ||
-                    response?.data ||
-                    [];
-
-                if (!Array.isArray(matches)) {
-                    throw new Error("The matching service returned an invalid response.");
+                const response = await window.EVApi.get(this.endpoints.matches);
+                if (!Array.isArray(response?.items)) {
+                    throw new Error("The matches service returned an invalid response.");
                 }
-
-                this.displayMatches(matches, container);
-                container.setAttribute("aria-busy", "false");
+                this.displayMatches(response.items, container);
             } catch (error) {
                 console.error("Investor matches error:", error);
-
-                container.textContent = "Unable to load matches.";
+                container.textContent = error.message || "Unable to load matches.";
+            } finally {
                 container.setAttribute("aria-busy", "false");
             }
         },
 
-        /**
-         * Display matched startups.
-         */
         displayMatches(matches, container) {
             container.replaceChildren();
-
             if (matches.length === 0) {
-                container.textContent = "No startup matches found yet.";
+                container.textContent = "No saved startup matches found.";
                 return;
             }
 
             matches.forEach((match) => {
                 const card = document.createElement("article");
                 card.className = "match-card";
-
-                const name = document.createElement("h3");
-                name.textContent =
-                    match.startup_name ||
-                    match.name ||
-                    "Startup";
-
-                const scoreValue = Number(
-                    match.match_score ?? match.score
-                );
-
+                const heading = document.createElement("h3");
+                heading.textContent = match.startup_name || "Startup";
+                const details = document.createElement("p");
+                details.textContent = [
+                    industryLabels[match.industry] || match.industry || "Industry not specified",
+                    match.location || "Location not specified",
+                    stageLabels[match.funding_stage] || match.funding_stage || "Stage not specified"
+                ].join(" · ");
                 const score = document.createElement("p");
-                score.textContent = Number.isFinite(scoreValue)
-                    ? `Match score: ${scoreValue}%`
-                    : "Match score unavailable";
-
+                score.textContent = match.score === null || match.score === ""
+                    ? "Match score unavailable"
+                    : `Compatibility: ${Number(match.score)}%`;
+                const compatibility = document.createElement("p");
+                compatibility.textContent = Object.entries(match.compatibility || {})
+                    .map(([criterion, value]) => `${criterion}: ${Number(value)}%`)
+                    .join(" · ");
                 const reason = document.createElement("p");
-                reason.textContent =
-                    match.reason || match.explanation || "";
-
-                card.append(name, score, reason);
+                reason.textContent = match.reasons &&
+                    typeof match.reasons === "object"
+                    ? Object.entries(match.reasons)
+                        .map(([criterion, explanation]) =>
+                            `${criterion}: ${explanation}`
+                        )
+                        .join(" ")
+                    : match.reason || "";
+                const status = document.createElement("p");
+                status.textContent = `Status: ${match.status || "suggested"}`;
+                const link = document.createElement("a");
+                link.className = "btn btn-outline btn-sm";
+                link.href = window.EthioVenture.resolveFrontendPath(
+                    `pages/startup/profile.html?id=${encodeURIComponent(match.startup_id)}`
+                );
+                link.textContent = "View startup";
+                card.append(heading, details, score);
+                if (compatibility.textContent) card.appendChild(compatibility);
+                if (reason.textContent) card.appendChild(reason);
+                card.append(status, link);
                 container.appendChild(card);
             });
         },
 
-        /**
-         * Send an investment interest.
-         *
-         * HTML:
-         * <button data-investment-interest="STARTUP_ID">
-         *   Express Interest
-         * </button>
-         */
-        async expressInterest(startupId) {
-            if (!window.EVApi) {
-                this.showMessage("API helper is not available.", "error");
-                return;
-            }
-
-            if (!startupId) {
-                this.showMessage("Startup ID is missing.", "error");
-                return;
-            }
-
-            try {
-                const response = await window.EVApi.post(
-                    this.endpoints.interests,
-                    {
-                        startup_id: startupId
-                    }
-                );
-
-                this.showMessage(
-                    response?.message ||
-                    "Your interest has been sent successfully."
-                );
-            } catch (error) {
-                this.showMessage(
-                    error.message || "Unable to send interest.",
-                    "error"
-                );
-            }
-        },
-
-        /**
-         * Open startup details.
-         */
-        initializeStartupActions() {
-            document.addEventListener("click", (event) => {
-                const viewButton = event.target.closest(
-                    "[data-view-startup]"
-                );
-
-                if (viewButton) {
-                    const startupId = viewButton.dataset.viewStartup;
-
-                    if (startupId) {
-                        window.location.href =
-                            window.EthioVenture.resolveFrontendPath(
-                                `pages/startup/profile.html?id=${encodeURIComponent(startupId)}`
-                            );
-                    }
-
-                    return;
-                }
-
-                const interestButton = event.target.closest(
-                    "[data-investment-interest]"
-                );
-
-                if (interestButton) {
-                    event.preventDefault();
-
-                    const startupId =
-                        interestButton.dataset.investmentInterest;
-
-                    this.expressInterest(startupId);
-                }
+        setStats(values) {
+            Object.entries(values).forEach(([key, value]) => {
+                document.querySelectorAll(
+                    `[data-investor-stat="${key}"]`
+                ).forEach((element) => {
+                    element.textContent = value;
+                });
             });
         },
 
-        /**
-         * Initialize investor forms.
-         */
         initializeForms() {
             document.addEventListener("submit", (event) => {
                 const form = event.target;
-
-                if (!(form instanceof HTMLFormElement)) return;
-
-                if (form.dataset.investorForm !== "profile") return;
-
+                if (!(form instanceof HTMLFormElement) ||
+                    form.dataset.investorForm !== "profile") {
+                    return;
+                }
                 event.preventDefault();
                 this.updateProfile(form);
             });
+
+            document.addEventListener("change", (event) => {
+                const input = event.target;
+                if (!(input instanceof HTMLInputElement) ||
+                    input.name !== "profile_image" ||
+                    !input.files?.[0]) {
+                    return;
+                }
+                const preview = document.querySelector("[data-investor-image-preview]");
+                if (preview) {
+                    preview.src = URL.createObjectURL(input.files[0]);
+                    preview.hidden = false;
+                }
+            });
         },
 
-        /**
-         * Initialize investor pages.
-         */
+        initializeStartupActions() {
+            document.addEventListener("click", (event) => {
+                const button = event.target.closest("[data-view-startup]");
+                if (!button) return;
+
+                const startupId = button.dataset.viewStartup;
+                if (startupId) {
+                    window.location.href = window.EthioVenture.resolveFrontendPath(
+                        `pages/startup/profile.html?id=${encodeURIComponent(startupId)}`
+                    );
+                }
+            });
+        },
+
+        initializeStartupFilters() {
+            document.addEventListener("input", (event) => {
+                if (!event.target.matches("[data-investor-filter='search'], [data-investor-filter='location']")) {
+                    return;
+                }
+                window.clearTimeout(this.startupSearchTimer);
+                this.startupSearchTimer = window.setTimeout(() => {
+                    this.loadStartups();
+                }, 250);
+            });
+            document.addEventListener("change", (event) => {
+                if (event.target.matches("[data-investor-filter='industry'], [data-investor-filter='stage']")) {
+                    this.loadStartups();
+                }
+            });
+        },
+
         init() {
             this.initializeForms();
             this.initializeStartupActions();
+            this.initializeStartupFilters();
 
-            if (document.querySelector("[data-investor-field]")) {
+            if (document.querySelector(
+                "[data-investor-field], [data-investor-form='profile']"
+            )) {
                 this.loadProfile();
             }
-
+            if (document.querySelector("[data-investor-dashboard]")) {
+                this.loadDashboard();
+            }
             if (document.querySelector("[data-investor-startups]")) {
                 this.loadStartups();
             }
-
             if (document.querySelector("[data-investor-investments]")) {
                 this.loadInvestments();
             }
-
-            if (document.querySelector("[data-investor-matches]")) {
+            if (document.querySelector("[data-investor-matches]") &&
+                !document.querySelector("[data-investor-dashboard]")) {
                 this.loadMatches();
             }
-
-            console.log("Ethio Venture investor module initialized.");
         }
     };
 
     window.EVInvestor = Investor;
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => {
-            Investor.init();
-        });
+        document.addEventListener("DOMContentLoaded", () => Investor.init());
     } else {
         Investor.init();
     }
-
 })();

@@ -23,6 +23,13 @@ CREATE TABLE startups (
   funding_needed DECIMAL(15,2) DEFAULT 0,
   stage VARCHAR(80),
   location VARCHAR(120),
+  website VARCHAR(255),
+  contact_email VARCHAR(190),
+  contact_phone VARCHAR(40),
+  founded_year SMALLINT UNSIGNED,
+  team_size INT UNSIGNED,
+  logo_path VARCHAR(255),
+  UNIQUE KEY unique_startup_user (user_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (industry_id) REFERENCES industries(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
@@ -35,6 +42,16 @@ CREATE TABLE investors (
   investment_range_min DECIMAL(15,2) DEFAULT 0,
   investment_range_max DECIMAL(15,2) DEFAULT 0,
   description TEXT,
+  investor_type VARCHAR(40),
+  location VARCHAR(120),
+  website VARCHAR(255),
+  contact_phone VARCHAR(40),
+  investment_interests TEXT,
+  preferred_industries TEXT,
+  preferred_stages TEXT,
+  preferred_locations TEXT,
+  profile_image_path VARCHAR(255),
+  UNIQUE KEY unique_investor_user (user_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -54,9 +71,17 @@ CREATE TABLE matches (
   startup_id BIGINT UNSIGNED NOT NULL,
   investor_id BIGINT UNSIGNED NOT NULL,
   score DECIMAL(5,2) DEFAULT 0,
+  industry_score DECIMAL(5,2) NOT NULL DEFAULT 0,
+  stage_score DECIMAL(5,2) NOT NULL DEFAULT 0,
+  investment_score DECIMAL(5,2) NOT NULL DEFAULT 0,
+  location_score DECIMAL(5,2) NOT NULL DEFAULT 0,
+  reasons TEXT,
   status ENUM('suggested','connected','accepted','declined') DEFAULT 'suggested',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY unique_match (startup_id, investor_id),
+  KEY idx_matches_startup_score (startup_id, score),
+  KEY idx_matches_investor_score (investor_id, score),
   FOREIGN KEY (startup_id) REFERENCES startups(id) ON DELETE CASCADE,
   FOREIGN KEY (investor_id) REFERENCES investors(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

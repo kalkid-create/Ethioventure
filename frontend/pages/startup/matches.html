@@ -117,8 +117,7 @@
                     <article class="match-information-card"><h3>Industry and location</h3><p>Industry: <span data-match-detail="industry">—</span></p><p>Location: <span data-match-detail="location">—</span></p></article>
                     <article class="match-information-card"><h3>Funding fit</h3><p>Stage: <span data-match-detail="funding_stage">—</span></p><p>Funding goal: <span data-match-detail="funding_goal">—</span></p><p>Match score: <span data-match-detail="score">—</span></p></article>
                 </div>
-                <p class="page-subtitle">Connecting with investors is not available from match details yet.</p>
-                <button class="btn btn-primary mt-3" type="button" disabled aria-disabled="true" title="Connection workflow is not available">Connect</button>
+                <a class="btn btn-outline mt-3" data-match-detail-profile href="#" hidden>View investor profile</a>
             </section>
             <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
         </main>
@@ -129,30 +128,5 @@
     <script src="../../assets/js/startup.js"></script>
     <script src="../../assets/js/matching.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script>
-        (() => {
-            const list = document.querySelector("[data-matching-list]");
-            if (!list) return;
-            const decorate = () => {
-                list.querySelectorAll(".matching-card").forEach((card) => {
-                    if (card.querySelector(".matching-card-actions")) return;
-                    const detailsButton = card.querySelector("[data-match-id]");
-                    if (!detailsButton) return;
-                    const actions = document.createElement("div");
-                    actions.className = "matching-card-actions";
-                    actions.appendChild(detailsButton);
-                    const connectButton = document.createElement("button");
-                    connectButton.type = "button";
-                    connectButton.textContent = "Connect";
-                    connectButton.disabled = true;
-                    connectButton.setAttribute("aria-disabled", "true");
-                    connectButton.title = "Connection actions are not available in the current matching service.";
-                    actions.appendChild(connectButton);
-                    card.appendChild(actions);
-                });
-            };
-            new MutationObserver(decorate).observe(list, { childList: true });
-        })();
-    </script>
 </body>
 </html>
