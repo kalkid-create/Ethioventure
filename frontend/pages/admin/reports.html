@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../../assets/css/admin.css">
     <link rel="stylesheet" href="../../assets/css/footer.css">
     <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <link rel="stylesheet" href="../../assets/css/charts.css">
     <style>
         :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
         .admin-chart-container canvas { width: 100%; }
@@ -71,6 +72,8 @@
                     <div class="admin-panel-header"><h2 id="startup-report-heading">Startup statistics</h2></div>
                     <div class="admin-chart-container"><canvas id="industryChart" role="img" aria-label="Startup statistics by industry"></canvas></div>
                     <p class="admin-chart-state" data-chart-state>Startup industry data is not available yet.</p>
+                    <div class="admin-chart-container"><canvas id="startupFundingStageChart" role="img" aria-label="Startup statistics by funding stage"></canvas></div>
+                    <p class="admin-chart-state" data-chart-state>Startup funding-stage data is not available yet.</p>
                     <div class="admin-stats-grid">
                         <article class="admin-stat-card"><span class="admin-stat-icon green">OK</span><div class="admin-stat-info"><span>Verified startups</span><strong data-report-stat="verified_startups">—</strong></div></article>
                         <article class="admin-stat-card"><span class="admin-stat-icon yellow">RV</span><div class="admin-stat-info"><span>Awaiting review</span><strong data-report-stat="pending_startups">—</strong></div></article>
@@ -88,7 +91,7 @@
             <section class="dashboard-section" aria-labelledby="funding-report-heading">
                 <div class="dashboard-section-header"><h2 id="funding-report-heading">Funding and investment reports</h2></div>
                 <div class="admin-content-grid">
-                    <section class="admin-panel" aria-labelledby="funding-chart-heading"><div class="admin-panel-header"><h2 id="funding-chart-heading">Funding distribution</h2></div><div class="admin-chart-container"><canvas id="fundingChart" role="img" aria-label="Funding request distribution by stage"></canvas></div><p class="admin-chart-state" data-chart-state>Funding series are not available yet.</p></section>
+                    <section class="admin-panel" aria-labelledby="funding-chart-heading"><div class="admin-panel-header"><h2 id="funding-chart-heading">Funding distribution</h2></div><div class="admin-chart-container"><canvas id="fundingChart" role="img" aria-label="Funding request distribution by startup"></canvas></div><p class="admin-chart-state" data-chart-state>Loading funding distribution chart…</p></section>
                     <section class="admin-panel" aria-labelledby="investment-chart-heading"><div class="admin-panel-header"><h2 id="investment-chart-heading">Investment trends</h2></div><div class="admin-chart-container"><canvas id="investmentChart" role="img" aria-label="Investment trends over time"></canvas></div><p class="admin-chart-state" data-chart-state>Investment series are not available yet.</p></section>
                 </div>
                 <div class="admin-report-stat-grid">
@@ -115,61 +118,191 @@
     <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/dashboard.js"></script>
     <script src="../../assets/js/auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="../../assets/js/charts.js"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const chartState = document.querySelectorAll("[data-chart-state]");
+        document.addEventListener("DOMContentLoaded", async function () {
             const reportState = document.querySelector("[data-report-state]");
-            const library = document.createElement("script");
-            library.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
-            library.onload = async function () {
-                try {
-                    const response = await window.EVApi.get("/admin/reports");
-                    const report = response.report || response.data || response;
-                    const stats = report.stats || report;
-                    let statCount = 0;
-                    document.querySelectorAll("[data-report-stat]").forEach((element) => {
-                        const value = stats[element.dataset.reportStat];
-                        if (value !== undefined && value !== null) {
-                            element.textContent = String(value);
-                            statCount += 1;
-                        }
-                    });
-                    const series = report.charts || report;
-                    let chartCount = 0;
-                    if (Array.isArray(series.startupGrowth?.labels) && Array.isArray(series.startupGrowth?.values)) {
-                        window.EVCharts.startupGrowth("startupGrowthChart", series.startupGrowth.labels, series.startupGrowth.values);
-                        chartCount += 1;
+            const fundingChartCanvas =
+                document.getElementById("fundingChart");
+            const fundingChartState = fundingChartCanvas
+                ?.closest(".admin-panel")
+                ?.querySelector("[data-chart-state]");
+            if (fundingChartState) {
+                fundingChartState.hidden = false;
+                fundingChartState.textContent =
+                    "Loading funding distribution chart…";
+            }
+            let reportCharts = {};
+
+            try {
+                const response = await window.EVApi.get("/admin/reports");
+                const report = response.report || response.data || response;
+                const stats = report.stats || report;
+                reportCharts = report.charts || report;
+                let statCount = 0;
+
+                document.querySelectorAll("[data-report-stat]").forEach((element) => {
+                    const value = stats[element.dataset.reportStat];
+                    if (value !== undefined && value !== null) {
+                        element.textContent = String(value);
+                        statCount += 1;
                     }
-                    if (Array.isArray(series.industryStatistics?.labels) && Array.isArray(series.industryStatistics?.values)) {
-                        window.EVCharts.industryStatistics("industryChart", series.industryStatistics.labels, series.industryStatistics.values);
-                        chartCount += 1;
-                    }
-                    if (Array.isArray(series.fundingDistribution?.labels) && Array.isArray(series.fundingDistribution?.values)) {
-                        window.EVCharts.fundingDistribution("fundingChart", series.fundingDistribution.labels, series.fundingDistribution.values);
-                        chartCount += 1;
-                    }
-                    if (Array.isArray(series.investmentTrends?.labels) && Array.isArray(series.investmentTrends?.values)) {
-                        window.EVCharts.investmentTrends("investmentChart", series.investmentTrends.labels, series.investmentTrends.values);
-                        chartCount += 1;
-                    }
-                    reportState.textContent = statCount
-                        ? "Report values loaded from the admin reports service."
-                        : "The admin reports service returned no statistics.";
-                    if (chartCount) chartState.forEach((state) => { state.textContent = "Chart data loaded."; });
-                    else chartState.forEach((state) => { state.textContent = "No chart series are available from the current admin reports service."; });
-                } catch (error) {
-                    reportState.textContent = "Unable to load platform reports. Check the admin reports service.";
-                    reportState.setAttribute("role", "alert");
-                    chartState.forEach((state) => { state.textContent = "Charts could not be loaded because report data is unavailable."; });
-                }
-            };
-            library.onerror = function () {
-                reportState.textContent = "The chart library could not be loaded.";
+                });
+
+                reportState.textContent = statCount
+                    ? "Report values loaded from the admin reports service."
+                    : "The admin reports service returned no statistics.";
+            } catch (error) {
+                console.error("Admin reports error:", error);
+                reportState.textContent = "Unable to load platform reports. Check the admin reports service.";
                 reportState.setAttribute("role", "alert");
-                chartState.forEach((state) => { state.textContent = "Charts are unavailable because the chart library did not load."; });
-            };
-            document.head.appendChild(library);
+            }
+
+            try {
+                const response = await window.EVApi.get("/analytics/charts");
+                const analytics = response.data || response;
+                const startupGrowth = analytics.startupGrowth;
+                const startupState = document.querySelector(
+                    "#startupGrowthChart"
+                )?.closest(".admin-panel")?.querySelector("[data-chart-state]");
+
+                if (
+                    Array.isArray(startupGrowth?.labels) &&
+                    Array.isArray(startupGrowth?.values) &&
+                    startupGrowth.labels.length > 0 &&
+                    startupGrowth.values.length > 0
+                ) {
+                    window.EVCharts.startupGrowth(
+                        "startupGrowthChart",
+                        startupGrowth.labels,
+                        startupGrowth.values
+                    );
+
+                    if (startupState) startupState.textContent = "Chart data loaded.";
+                } else if (startupState) {
+                    startupState.textContent = "No startup growth series are available.";
+                }
+
+                const industryStatistics =
+                    analytics.startupStatistics?.industryStatistics?.labels?.length &&
+                    analytics.startupStatistics?.industryStatistics?.values?.length
+                        ? analytics.startupStatistics.industryStatistics
+                        : analytics.industryStatistics?.labels?.length &&
+                          analytics.industryStatistics?.values?.length
+                        ? analytics.industryStatistics
+                        : reportCharts.industryStatistics;
+
+                if (
+                    Array.isArray(industryStatistics?.labels) &&
+                    Array.isArray(industryStatistics?.values) &&
+                    industryStatistics.labels.length > 0 &&
+                    industryStatistics.values.length > 0
+                ) {
+                    window.EVCharts.industryStatistics(
+                        "industryChart",
+                        industryStatistics.labels,
+                        industryStatistics.values
+                    );
+                }
+
+                const startupStatistics = analytics.startupStatistics || {};
+                document.querySelectorAll("[data-report-stat]").forEach((element) => {
+                    if (element.dataset.reportStat === "verified_startups" &&
+                        startupStatistics.verified !== undefined) {
+                        element.textContent = String(startupStatistics.verified);
+                    }
+                    if (element.dataset.reportStat === "pending_startups" &&
+                        startupStatistics.pending !== undefined) {
+                        element.textContent = String(startupStatistics.pending);
+                    }
+                });
+
+                const fundingStageStatistics =
+                    startupStatistics.fundingStageStatistics ||
+                    analytics.fundingStageStatistics;
+
+                if (
+                    Array.isArray(fundingStageStatistics?.labels) &&
+                    Array.isArray(fundingStageStatistics?.values) &&
+                    fundingStageStatistics.labels.length > 0 &&
+                    fundingStageStatistics.values.length > 0
+                ) {
+                    window.EVCharts.fundingDistribution(
+                        "startupFundingStageChart",
+                        fundingStageStatistics.labels,
+                        fundingStageStatistics.values
+                    );
+                }
+
+                const fundingDistribution =
+                    analytics.fundingDistribution?.labels?.length &&
+                    analytics.fundingDistribution?.values?.length
+                        ? analytics.fundingDistribution
+                        : reportCharts.fundingDistribution;
+
+                const fundingChartCanvas = document.getElementById("fundingChart");
+                const fundingChartState = fundingChartCanvas
+                    ?.closest(".admin-panel")
+                    ?.querySelector("[data-chart-state]");
+
+                if (
+                    Array.isArray(fundingDistribution?.labels) &&
+                    Array.isArray(fundingDistribution?.values) &&
+                    fundingDistribution.labels.length > 0 &&
+                    fundingDistribution.values.length > 0
+                ) {
+                    const fundingChart = window.EVCharts.fundingDistribution(
+                        "fundingChart",
+                        fundingDistribution.labels,
+                        fundingDistribution.values
+                    );
+                    if (fundingChartState && fundingChart) {
+                        fundingChartState.hidden = true;
+                    }
+                } else if (fundingChartState) {
+                    fundingChartState.hidden = false;
+                    fundingChartState.textContent =
+                        "No funding distribution data is available.";
+                }
+
+                const investmentTrends =
+                    analytics.investmentTrends?.labels?.length &&
+                    analytics.investmentTrends?.values?.length
+                        ? analytics.investmentTrends
+                        : reportCharts.investmentTrends;
+
+                if (
+                    Array.isArray(investmentTrends?.labels) &&
+                    Array.isArray(investmentTrends?.values) &&
+                    investmentTrends.labels.length > 0 &&
+                    investmentTrends.values.length > 0
+                ) {
+                    window.EVCharts.investmentTrends(
+                        "investmentChart",
+                        investmentTrends.labels,
+                        investmentTrends.values
+                    );
+                }
+            } catch (error) {
+                console.error("Analytics charts error:", error);
+                const startupState = document.querySelector(
+                    "#startupGrowthChart"
+                )?.closest(".admin-panel")?.querySelector("[data-chart-state]");
+                if (startupState) {
+                    startupState.textContent = "Startup growth chart data could not be loaded.";
+                }
+                const fundingChartCanvas =
+                    document.getElementById("fundingChart");
+                const fundingChartState = fundingChartCanvas
+                    ?.closest(".admin-panel")
+                    ?.querySelector("[data-chart-state]");
+                if (fundingChartState) {
+                    fundingChartState.hidden = false;
+                    fundingChartState.textContent =
+                        "Funding distribution data could not be loaded.";
+                }
+            }
         });
     </script>
 </body>

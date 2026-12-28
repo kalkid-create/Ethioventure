@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../Models/Match.php';
+require_once __DIR__ . '/NotificationService.php';
 
 class MatchingService
 {
@@ -115,6 +116,211 @@ class MatchingService
             $this->activeStartups(),
             $this->activeInvestors()
         );
+    }
+
+    public function requestConnection(
+        int $matchId,
+        int $startupUserId,
+        string $message
+    ): array {
+        $message = trim($message);
+        if (mb_strlen($message) < 10 || mb_strlen($message) > 2000) {
+            throw new InvalidArgumentException(
+                'Introduction must contain between 10 and 2000 characters.'
+            );
+        }
+
+        $pdo = db();
+        $pdo->beginTransaction();
+
+        try {
+            $statement = $pdo->prepare(
+                'SELECT m.id, m.status, s.user_id AS startup_user_id,
+                        i.user_id AS investor_user_id,
+                        iu.status AS investor_status,
+                        s.name AS startup_name
+                 FROM matches m
+                 INNER JOIN startups s ON s.id = m.startup_id
+                 INNER JOIN investors i ON i.id = m.investor_id
+                 INNER JOIN users iu ON iu.id = i.user_id
+                 WHERE m.id = ?
+                 FOR UPDATE'
+            );
+            $statement->execute([$matchId]);
+            $match = $statement->fetch();
+
+            if (!$match) {
+                throw new RuntimeException('Match not found.');
+            }
+            if ((int) $match['startup_user_id'] !== $startupUserId) {
+                throw new RuntimeException('You do not own this startup match.');
+            }
+            if ($match['investor_status'] !== 'active') {
+                throw new RuntimeException('The investor account is not eligible.');
+            }
+            if (in_array($match['status'], ['connection_requested', 'accepted', 'connected'], true)) {
+                throw new RuntimeException('An active connection request already exists.');
+            }
+
+            $update = $pdo->prepare(
+                'UPDATE matches
+                 SET status = ?, connection_request_message = ?,
+                     connection_requested_by_user_id = ?,
+                     connection_requested_at = CURRENT_TIMESTAMP,
+                     connection_responded_at = NULL,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ?'
+            );
+            $update->execute([
+                'connection_requested',
+                $message,
+                $startupUserId,
+                $matchId,
+            ]);
+
+            (new NotificationService())->connectionRequested(
+                (int) $match['investor_user_id'],
+                $matchId,
+                (string) $match['startup_name']
+            );
+
+            $pdo->commit();
+            return ['status' => 'connection_requested'];
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    public function acceptConnection(int $matchId, int $investorUserId): array
+    {
+        $pdo = db();
+        $pdo->beginTransaction();
+
+        try {
+            $match = $this->lockConnectionMatch(
+                $pdo,
+                $matchId,
+                $investorUserId,
+                'investor'
+            );
+            if ($match['status'] !== 'connection_requested') {
+                throw new RuntimeException('The connection request is not pending.');
+            }
+
+            $update = $pdo->prepare(
+                'UPDATE matches
+                 SET status = ?,
+                     connection_responded_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ?'
+            );
+            $update->execute(['accepted', $matchId]);
+
+            $conversationInsert = $pdo->prepare(
+                'INSERT INTO conversations (match_id)
+                 VALUES (?)
+                 ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)'
+            );
+            $conversationInsert->execute([$matchId]);
+            $conversationId = (int) $pdo->lastInsertId();
+
+            (new NotificationService())->connectionAccepted(
+                (int) $match['startup_user_id'],
+                $matchId,
+                (string) $match['investor_name']
+            );
+
+            $pdo->commit();
+            return [
+                'status' => 'accepted',
+                'conversation_id' => $conversationId,
+            ];
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    public function declineConnection(int $matchId, int $investorUserId): array
+    {
+        $pdo = db();
+        $pdo->beginTransaction();
+
+        try {
+            $match = $this->lockConnectionMatch(
+                $pdo,
+                $matchId,
+                $investorUserId,
+                'investor'
+            );
+            if ($match['status'] !== 'connection_requested') {
+                throw new RuntimeException('The connection request is not pending.');
+            }
+
+            $update = $pdo->prepare(
+                'UPDATE matches
+                 SET status = ?,
+                     connection_responded_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ?'
+            );
+            $update->execute(['declined', $matchId]);
+
+            (new NotificationService())->connectionDeclined(
+                (int) $match['startup_user_id'],
+                $matchId,
+                (string) $match['investor_name']
+            );
+
+            $pdo->commit();
+            return ['status' => 'declined'];
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    private function lockConnectionMatch(
+        PDO $pdo,
+        int $matchId,
+        int $investorUserId,
+        string $ownerRole
+    ): array {
+        $statement = $pdo->prepare(
+            'SELECT m.id, m.status,
+                    s.user_id AS startup_user_id,
+                    i.user_id AS investor_user_id,
+                    i.name AS investor_name,
+                    iu.status AS investor_status
+             FROM matches m
+             INNER JOIN startups s ON s.id = m.startup_id
+             INNER JOIN investors i ON i.id = m.investor_id
+             INNER JOIN users iu ON iu.id = i.user_id
+             WHERE m.id = ?
+             FOR UPDATE'
+        );
+        $statement->execute([$matchId]);
+        $match = $statement->fetch();
+
+        if (!$match) {
+            throw new RuntimeException('Match not found.');
+        }
+        if ($ownerRole !== 'investor' ||
+            (int) $match['investor_user_id'] !== $investorUserId) {
+            throw new RuntimeException('You do not own this investor match.');
+        }
+        if ($match['investor_status'] !== 'active') {
+            throw new RuntimeException('The investor account is not active.');
+        }
+
+        return $match;
     }
 
     public function calculateCompatibility(

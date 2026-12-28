@@ -41,6 +41,7 @@
             dashboard: "/investors/dashboard",
             startups: "/startups",
             investments: "/investors/investments",
+            fundingRequests: "/investors/funding-requests",
             matches: "/investors/matches"
         },
 
@@ -521,6 +522,83 @@
             }
         },
 
+        async loadFundingRequests() {
+            const container = document.querySelector(
+                "[data-investor-funding-requests]"
+            );
+            if (!container) return;
+
+            try {
+                const response = await window.EVApi.get(
+                    this.endpoints.fundingRequests
+                );
+                const requests = Array.isArray(response?.items)
+                    ? response.items
+                    : [];
+                container.replaceChildren();
+
+                if (requests.length === 0) {
+                    container.textContent =
+                        "No open funding requests are available.";
+                    return;
+                }
+
+                requests.forEach((request) => {
+                    const card = document.createElement("article");
+                    card.className = "funding-request-card";
+                    const title = document.createElement("h3");
+                    title.textContent =
+                        request.title || "Funding request";
+                    const startup = document.createElement("p");
+                    startup.textContent =
+                        `${request.startup_name || "Startup"} · ${request.industry || "Industry not specified"}`;
+                    const amount = document.createElement("p");
+                    amount.textContent =
+                        this.formatCurrency(request.amount);
+                    const purpose = document.createElement("p");
+                    purpose.textContent =
+                        request.description || "No purpose provided.";
+                    card.append(title, startup, amount, purpose);
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                container.textContent =
+                    error.message || "Unable to load funding requests.";
+            }
+        },
+
+        async recordInvestment(form) {
+            if (!form.reportValidity()) return;
+            const data = Object.fromEntries(new FormData(form));
+            const button = form.querySelector('button[type="submit"]');
+            if (button) button.disabled = true;
+
+            try {
+                const response = await window.EVApi.post(
+                    this.endpoints.investments,
+                    data
+                );
+                if (typeof this.showMessage === "function") {
+                    this.showMessage(
+                        response?.message ||
+                        "Investment activity recorded.",
+                        "success"
+                    );
+                }
+                form.reset();
+                await this.loadInvestments();
+            } catch (error) {
+                if (typeof this.showMessage === "function") {
+                    this.showMessage(
+                        error.message || "Unable to record investment activity.",
+                        "error"
+                    );
+                }
+            } finally {
+                if (button) button.disabled = false;
+            }
+        },
+
         displayInvestments(investments, container) {
             container.replaceChildren();
             if (investments.length === 0) {
@@ -627,12 +705,13 @@
         initializeForms() {
             document.addEventListener("submit", (event) => {
                 const form = event.target;
-                if (!(form instanceof HTMLFormElement) ||
-                    form.dataset.investorForm !== "profile") {
-                    return;
-                }
+                if (!(form instanceof HTMLFormElement)) return;
                 event.preventDefault();
-                this.updateProfile(form);
+                if (form.dataset.investorForm === "profile") {
+                    this.updateProfile(form);
+                } else if (form.dataset.investorForm === "investment") {
+                    this.recordInvestment(form);
+                }
             });
 
             document.addEventListener("change", (event) => {
@@ -699,6 +778,9 @@
             }
             if (document.querySelector("[data-investor-investments]")) {
                 this.loadInvestments();
+            }
+            if (document.querySelector("[data-investor-funding-requests]")) {
+                this.loadFundingRequests();
             }
             if (document.querySelector("[data-investor-matches]") &&
                 !document.querySelector("[data-investor-dashboard]")) {

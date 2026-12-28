@@ -21,6 +21,7 @@
             refresh: "/matching/refresh",
             details: "/matches"
         },
+        currentUser: null,
 
         filters: {
             industry: "",
@@ -235,6 +236,7 @@
                 const profileLink = this.counterpartyLink(match);
                 if (profileLink) actions.appendChild(profileLink);
                 actions.appendChild(button);
+                this.appendConnectionActions(actions, match);
                 card.appendChild(actions);
 
                 container.appendChild(card);
@@ -627,11 +629,135 @@
             return `${lower} – ${upper}`;
         },
 
+        appendConnectionActions(container, match) {
+            if (!this.currentUser) return;
+
+            const status = String(match.status || "suggested");
+            const role = this.currentUser.role;
+
+            if (role === "startup") {
+                if (status === "suggested" || status === "declined") {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "btn btn-primary";
+                    button.textContent =
+                        status === "declined"
+                            ? "Send Another Request"
+                            : "Request Connection";
+                    button.dataset.requestMatch = match.id;
+                    container.appendChild(button);
+                } else if (status === "connection_requested") {
+                    const label = document.createElement("span");
+                    label.className = "match-detail-state";
+                    label.textContent = "Request pending";
+                    container.appendChild(label);
+                } else if (status === "accepted" || status === "connected") {
+                    const link = document.createElement("a");
+                    link.className = "btn btn-outline";
+                    link.href = window.EthioVenture
+                        ? window.EthioVenture.resolveFrontendPath("pages/messages/index.html")
+                        : "../messages/index.html";
+                    link.textContent = "Open Messages";
+                    container.appendChild(link);
+                }
+            }
+
+            if (role === "investor" && status === "connection_requested") {
+                const accept = document.createElement("button");
+                accept.type = "button";
+                accept.className = "btn btn-primary";
+                accept.textContent = "Accept";
+                accept.dataset.acceptMatch = match.id;
+
+                const decline = document.createElement("button");
+                decline.type = "button";
+                decline.className = "btn btn-outline";
+                decline.textContent = "Decline";
+                decline.dataset.declineMatch = match.id;
+
+                container.append(accept, decline);
+            }
+        },
+
+        async requestConnection(matchId) {
+            const message = window.prompt(
+                "Write a short introduction to this investor:"
+            );
+            if (!message || !message.trim()) return;
+
+            try {
+                await window.EVApi.post(
+                    `/matches/${encodeURIComponent(matchId)}/request`,
+                    { message: message.trim() }
+                );
+                this.showMessage("Connection request sent.");
+                await this.loadMatches();
+            } catch (error) {
+                this.showMessage(
+                    error.message || "Unable to send connection request.",
+                    "error"
+                );
+            }
+        },
+
+        async acceptConnection(matchId) {
+            try {
+                await window.EVApi.post(
+                    `/matches/${encodeURIComponent(matchId)}/accept`,
+                    {}
+                );
+                this.showMessage("Connection request accepted.");
+                await this.loadMatches();
+            } catch (error) {
+                this.showMessage(
+                    error.message || "Unable to accept connection request.",
+                    "error"
+                );
+            }
+        },
+
+        async declineConnection(matchId) {
+            try {
+                await window.EVApi.post(
+                    `/matches/${encodeURIComponent(matchId)}/decline`,
+                    {}
+                );
+                this.showMessage("Connection request declined.");
+                await this.loadMatches();
+            } catch (error) {
+                this.showMessage(
+                    error.message || "Unable to decline connection request.",
+                    "error"
+                );
+            }
+        },
+
         /**
          * Connect match buttons.
          */
         initializeActions() {
             document.addEventListener("click", (event) => {
+                const requestButton = event.target.closest("[data-request-match]");
+                if (requestButton) {
+                    event.preventDefault();
+                    this.requestConnection(requestButton.dataset.requestMatch);
+                    return;
+                }
+
+                const acceptButton = event.target.closest("[data-accept-match]");
+                if (acceptButton) {
+                    event.preventDefault();
+                    this.acceptConnection(acceptButton.dataset.acceptMatch);
+                    return;
+                }
+
+                const declineButton = event.target.closest("[data-decline-match]");
+                if (declineButton) {
+                    event.preventDefault();
+                    this.declineConnection(declineButton.dataset.declineMatch);
+                    return;
+                }
+
                 const refreshButton = event.target.closest(
                     "[data-refresh-matches]"
                 );
@@ -678,7 +804,24 @@
             this.initializeFilters();
             this.initializeActions();
 
-            if (document.querySelector("[data-matching-list]")) {
+            if (window.EVApi && typeof window.EVApi.getCurrentUser === "function") {
+                window.EVApi.getCurrentUser()
+                    .then((response) => {
+                        this.currentUser =
+                            response?.user ||
+                            response?.data?.user ||
+                            response?.data ||
+                            null;
+                        if (document.querySelector("[data-matching-list]")) {
+                            this.loadMatches();
+                        }
+                    })
+                    .catch(() => {
+                        if (document.querySelector("[data-matching-list]")) {
+                            this.loadMatches();
+                        }
+                    });
+            } else if (document.querySelector("[data-matching-list]")) {
                 this.loadMatches();
             }
 

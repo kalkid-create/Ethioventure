@@ -41,7 +41,7 @@
                     <div class="auth-form-grid">
                         <div class="auth-form-group">
                             <label for="startup-name">Startup name</label>
-                            <input id="startup-name" name="startupName" type="text" autocomplete="organization" minlength="2" maxlength="120" placeholder="Your company name" required>
+                            <input id="startup-name" name="startupName" type="text" autocomplete="organization" minlength="2" maxlength="180" placeholder="Your company name" required>
                             <small data-field-error="startupName"></small>
                         </div>
                         <div class="auth-form-group">
@@ -78,9 +78,10 @@
                             <select id="startup-stage" name="stage" required>
                                 <option value="" selected disabled>Select your stage</option>
                                 <option value="idea">Idea / validation</option>
-                                <option value="early-stage">Early stage</option>
+                                <option value="pre-seed">Pre-seed</option>
+                                <option value="seed">Seed</option>
+                                <option value="series-a">Series A</option>
                                 <option value="growth">Growth</option>
-                                <option value="established">Established</option>
                             </select>
                             <small data-field-error="stage"></small>
                         </div>
@@ -129,5 +130,6 @@
     <script src="../../assets/js/main.js"></script>
     <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/ethiopian-location-autocomplete.js"></script>
 </body>
 </html>

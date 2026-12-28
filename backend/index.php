@@ -1,20 +1,11 @@
 <?php
-
 declare(strict_types=1);
-
 require_once __DIR__ . '/app/Helpers/functions.php';
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
 
 $basePath = '/Ethio Venture/backend';
-
-if (str_starts_with($path, $basePath)) {
-    $path = substr($path, strlen($basePath));
-}
-
-$path = '/' . trim($path, '/');
-
 
 if (str_starts_with($path, $basePath)) {
     $path = substr($path, strlen($basePath));
@@ -26,11 +17,15 @@ if ($path === '/') {
     $path = '/';
 }
 
+// Start session for non-OPTIONS requests
 if ($_SERVER['REQUEST_METHOD'] !== 'OPTIONS') {
     require_once __DIR__ . '/app/Middleware/AuthMiddleware.php';
     AuthMiddleware::startSession();
 }
 
+require_once __DIR__ . '/app/Helpers/security.php';
+
+// Response headers
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: http://localhost');
 header('Access-Control-Allow-Credentials: true');
@@ -40,39 +35,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+// Load all application routes
 $routes = [];
-foreach ([
+
+$routeFiles = [
     __DIR__ . '/routes/web.php',
     __DIR__ . '/routes/auth.php',
     __DIR__ . '/routes/startup.php',
     __DIR__ . '/routes/investor.php',
     __DIR__ . '/routes/matching.php',
     __DIR__ . '/routes/messaging.php',
+    __DIR__ . '/routes/notifications.php',
+    __DIR__ . '/routes/documents.php',
     __DIR__ . '/routes/admin.php',
-] as $routeFile) {
+    __DIR__ . '/routes/analytics.php',
+];
+
+foreach ($routeFiles as $routeFile) {
+    if (!file_exists($routeFile)) {
+        error_log('Route file missing: ' . $routeFile);
+        continue;
+    }
+
     foreach (require $routeFile as $route) {
-        $routes[$route[0]] = [$route[1], $route[2]];
+        $routes[$route[1] . ' ' . $route[0]] = [$route[1], $route[2]];
     }
 }
 
-if (isset($routes[$path])) {
-    [$method, $handler] = $routes[$path];
+// Match exact routes
+$routeKey = $_SERVER['REQUEST_METHOD'] . ' ' . $path;
+if (isset($routes[$routeKey])) {
+    [$method, $handler] = $routes[$routeKey];
     $routeParams = [];
+
 } else {
+    // Match dynamic routes
     $matchedRoute = null;
 
-    foreach ($routes as $routePath => $route) {
+    foreach ($routes as $routeKey => $route) {
+        [$routeMethod, $routePath] = explode(' ', $routeKey, 2);
+        if ($routeMethod !== $_SERVER['REQUEST_METHOD']) {
+            continue;
+        }
         $segments = preg_split(
             '/(\{[A-Za-z_][A-Za-z0-9_]*\})/',
             $routePath,
             -1,
             PREG_SPLIT_DELIM_CAPTURE
         );
+
         $pattern = '';
         $parameterNames = [];
 
         foreach ($segments as $segment) {
-            if (preg_match('/^\{([A-Za-z_][A-Za-z0-9_]*)\}$/', $segment, $matches)) {
+            if (
+                preg_match(
+                    '/^\{([A-Za-z_][A-Za-z0-9_]*)\}$/',
+                    $segment,
+                    $matches
+                )
+            ) {
                 $parameterNames[] = $matches[1];
                 $pattern .= '([^/]+)';
             } else {
@@ -82,6 +104,7 @@ if (isset($routes[$path])) {
 
         if (preg_match('#^' . $pattern . '$#D', $path, $matches)) {
             $routeParams = [];
+
             foreach ($parameterNames as $index => $parameterName) {
                 $routeParams[$parameterName] = $matches[$index + 1];
             }
@@ -97,22 +120,46 @@ if (isset($routes[$path])) {
     }
 }
 
+// Validate route
 if (!isset($method, $handler)) {
     json_response(['error' => 'Not found'], 404);
 }
 
+// Validate HTTP method
 if ($_SERVER['REQUEST_METHOD'] !== $method) {
     json_response(['error' => 'Method not allowed'], 405);
 }
 
+// Validate CSRF for every session-state-changing API request.
+if (in_array($_SERVER['REQUEST_METHOD'], ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+    $csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+
+    if (!is_string($csrfToken) || !verify_csrf_token($csrfToken)) {
+        json_response(['error' => 'Invalid or missing CSRF token'], 403);
+    }
+}
+
+// Execute route handler
 if (is_callable($handler)) {
     $handler();
+
 } elseif (is_string($handler) && str_contains($handler, '@')) {
+
     [$controllerName, $action] = explode('@', $handler, 2);
-    require_once __DIR__ . "/app/Controllers/{$controllerName}.php";
+
+    $controllerFile = __DIR__ . "/app/Controllers/{$controllerName}.php";
+
+    if (!file_exists($controllerFile)) {
+        json_response(['error' => 'Controller not found'], 500);
+    }
+
+    require_once $controllerFile;
+
     $controller = new $controllerName();
+
     if (!method_exists($controller, $action)) {
         json_response(['error' => 'Endpoint not implemented'], 501);
     }
+
     $controller->{$action}(...array_values($routeParams));
 }

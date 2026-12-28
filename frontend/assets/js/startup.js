@@ -24,7 +24,7 @@
             uploadLogo: "/startups/logo",
             investors: "/investors",
             fundingRequests: "/startups/funding-requests",
-            submitFundingRequest: "/startup/funding-requests",
+            submitFundingRequest: "/startups/funding-requests",
             matches: "/matches"
         },
 
@@ -616,6 +616,32 @@
                     "Submitted: " + this.formatDate(request.created_at);
 
                 item.append(title, amount, status, date);
+                if (["draft", "open"].includes(
+                    String(request.status || "").toLowerCase()
+                )) {
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "btn btn-outline btn-sm";
+                    editButton.textContent = "Edit";
+                    editButton.dataset.editFundingRequest =
+                        String(request.id || "");
+                    editButton.addEventListener("click", () => {
+                        const form = document.querySelector(
+                            '[data-startup-form="funding"]'
+                        );
+                        if (!form) return;
+                        form.dataset.editingId = String(request.id || "");
+                        form.elements.namedItem("title").value =
+                            request.title || "";
+                        form.elements.namedItem("amount").value =
+                            request.amount || "";
+                        form.elements.namedItem("purpose").value =
+                            request.description || "";
+                        form.querySelector('button[type="submit"]').textContent =
+                            "Save funding request";
+                    });
+                    item.appendChild(editButton);
+                }
                 container.appendChild(item);
             });
         },
@@ -651,10 +677,13 @@
             if (button) button.disabled = true;
 
             try {
-                const response = await window.EVApi.post(
-                    endpoint,
-                    data
-                );
+                const editingId = form.dataset.editingId;
+                const response = editingId
+                    ? await window.EVApi.put(
+                        `${endpoint}/${encodeURIComponent(editingId)}`,
+                        data
+                    )
+                    : await window.EVApi.post(endpoint, data);
 
                 this.showMessage(
                     response?.message ||
@@ -662,6 +691,10 @@
                 );
 
                 form.reset();
+                delete form.dataset.editingId;
+                const submitButton = form.querySelector('button[type="submit"]');
+                if (submitButton) submitButton.textContent =
+                    "Submit funding request";
                 await this.loadFundingRequests();
             } catch (error) {
                 this.showMessage(

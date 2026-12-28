@@ -623,6 +623,40 @@
         },
 
         /**
+         * Validate reset tokens before the user submits a new password.
+         */
+        async validateResetToken() {
+            const form = document.querySelector(
+                'form[data-auth="reset-password"]'
+            );
+            if (!form || !window.EVApi) return;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const tokenField = form.elements.namedItem("token");
+            const token = tokenField?.value || urlParams.get("token");
+            if (!token) {
+                this.showMessage(
+                    form,
+                    "The password reset token is missing or invalid."
+                );
+                return;
+            }
+
+            try {
+                await window.EVApi.get(
+                    `/auth/reset-password/${encodeURIComponent(token)}`
+                );
+            } catch (error) {
+                this.showMessage(
+                    form,
+                    error.message || "This password reset link is invalid or expired."
+                );
+                const submit = form.querySelector('button[type="submit"]');
+                if (submit) submit.disabled = true;
+            }
+        },
+
+        /**
          * Attach logout and password visibility events.
          */
         initializeActions() {
@@ -644,6 +678,7 @@
         init() {
             this.initializeForms();
             this.initializeActions();
+            this.validateResetToken();
 
             console.log("Ethio Venture authentication initialized.");
         }

@@ -1,0 +1,73 @@
+.admin-chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    min-height: 260px;
+}
+
+.admin-chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.admin-chart-container canvas[hidden] {
+    display: none;
+}
+
+.admin-chart-state {
+    min-height: 18px;
+}
+
+.admin-chart-empty {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    color: #64748b;
+}
+
+.admin-chart-empty[hidden] {
+    display: none;
+}
+
+.admin-chart-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 2px;
+    color: #079665;
+    background: #edf8f4;
+    border-radius: 50%;
+    font-size: 22px;
+}
+
+.admin-chart-empty strong {
+    color: #14213d;
+    font-size: 14px;
+}
+
+.admin-chart-empty p {
+    max-width: 340px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+    .admin-chart-container {
+        height: 260px;
+        min-height: 240px;
+    }
+
+    .admin-panel-header {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+}

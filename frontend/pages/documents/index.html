@@ -51,12 +51,13 @@
         <main class="main-content" id="main-content">
             <header class="dashboard-topbar"><div class="dashboard-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="workspace-sidebar" aria-label="Toggle workspace navigation">Menu</button><h1>Documents</h1><p>Keep account and venture files together.</p></div><div class="topbar-actions"><a class="avatar avatar-sm" href="../profile/index.html" aria-label="View profile">EV</a></div></header>
             <section class="admin-header" aria-labelledby="documents-heading"><div><h2 id="documents-heading">Your documents</h2><p>Review files connected with your account and organization.</p></div></section>
-            <div class="alert alert-info document-note" role="status"><p>Document storage, upload, download, and deletion endpoints are not available in the current backend. File actions are disabled until those services are connected.</p></div>
+            <div class="alert alert-info document-note" role="status"><p>Uploaded files are private to your account and are available only through authenticated download links.</p></div>
             <section class="admin-panel" aria-label="Document management">
-                <form class="document-upload">
-                    <div><label for="document-file">Upload a document</label><input id="document-file" name="document" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" disabled aria-describedby="upload-help"></div>
-                    <button class="btn btn-primary" type="button" disabled title="Document upload is not supported yet.">Upload document</button>
-                    <p class="document-note" id="upload-help">Supported file selection is shown for reference; uploads are unavailable until a document service is implemented.</p>
+                <form class="document-upload" data-document-upload novalidate>
+                    <div><label for="document-title">Document title</label><input id="document-title" name="title" type="text" maxlength="180" required></div>
+                    <div><label for="document-file">Upload a document</label><input id="document-file" name="document" type="file" accept=".pdf,.docx,.xlsx,.pptx" required aria-describedby="upload-help"></div>
+                    <button class="btn btn-primary" type="submit">Upload document</button>
+                    <p class="document-note" id="upload-help">PDF, DOCX, XLSX, or PPTX. Maximum size: 20 MB.</p>
                 </form>
                 <div class="documents-toolbar">
                     <div class="admin-search"><label for="document-search">Search documents</label><input id="document-search" type="search" placeholder="Search by document name" autocomplete="off"></div>
@@ -86,7 +87,9 @@
             const error = document.querySelector("[data-document-error]");
             const search = document.querySelector("#document-search");
             const typeFilter = document.querySelector("#document-type-filter");
+            const uploadForm = document.querySelector("[data-document-upload]");
             let rows = [];
+
             function applyFilters() {
                 const query = search.value.trim().toLowerCase();
                 let visibleRows = 0;
@@ -98,6 +101,7 @@
                 empty.hidden = visibleRows > 0;
                 if (visibleRows === 0) empty.textContent = query || typeFilter.value ? "No documents match these filters." : "No documents are available.";
             }
+
             function valueOf(record, keys) {
                 for (const key of keys) {
                     const value = record[key];
@@ -105,6 +109,7 @@
                 }
                 return "Not provided";
             }
+
             function typeOf(record, name) {
                 const source = `${record.document_type || record.type || ""} ${name}`.toLowerCase();
                 if (source.includes("pdf")) return "pdf";
@@ -114,18 +119,24 @@
                 if (/\.(png|jpe?g|gif|webp)\b/.test(name.toLowerCase())) return "image";
                 return "other";
             }
-            try {
-                const response = await window.EVApi.get("/documents");
-                const documents = response.documents || response.data?.documents || response.items || response.data?.items || response.data;
-                if (!Array.isArray(documents)) throw new Error("The document service returned an invalid response.");
+
+            async function loadDocuments() {
+                body.innerHTML = '<tr><td class="document-state" colspan="5" role="status">Loading documents…</td></tr>';
+                error.hidden = true;
+                rows = [];
+                try {
+                    const response = await window.EVApi.get("/documents");
+                    const documents = response.documents || response.data?.documents || response.items || response.data?.items || response.data;
+                    if (!Array.isArray(documents)) throw new Error("The document service returned an invalid response.");
                 if (documents.length === 0) {
                     body.replaceChildren();
                     empty.hidden = false;
                     return;
                 }
+                empty.hidden = true;
                 body.replaceChildren();
                 documents.forEach((documentRecord) => {
-                    const name = valueOf(documentRecord, ["name", "file_name", "filename"]);
+                    const name = valueOf(documentRecord, ["title", "name", "file_name", "filename"]);
                     const type = typeOf(documentRecord, name);
                     const row = document.createElement("tr");
                     row.dataset.type = type;
@@ -138,15 +149,31 @@
                     const actionCell = document.createElement("td");
                     const actions = document.createElement("div");
                     actions.className = "admin-table-actions";
-                    ["Download", "Delete"].forEach((label) => {
-                        const button = document.createElement("button");
-                        button.type = "button";
-                        button.className = "btn btn-outline btn-sm";
-                        button.textContent = label;
-                        button.disabled = true;
-                        button.title = "Document actions are not supported by the current backend.";
-                        actions.appendChild(button);
+                    const download = document.createElement("button");
+                    download.type = "button";
+                    download.className = "btn btn-outline btn-sm";
+                    download.textContent = "Download";
+                    download.addEventListener("click", () => {
+                        window.location.href =
+                            `${window.EVApi.baseURL}/documents/${encodeURIComponent(documentRecord.id)}/download`;
                     });
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "btn btn-outline btn-sm";
+                    remove.textContent = "Delete";
+                    remove.addEventListener("click", async () => {
+                        if (!window.confirm("Delete this document?")) return;
+                        try {
+                            await window.EVApi.delete(
+                                `/documents/${encodeURIComponent(documentRecord.id)}`
+                            );
+                            await loadDocuments();
+                        } catch (deleteError) {
+                            error.textContent = deleteError.message || "Unable to delete document.";
+                            error.hidden = false;
+                        }
+                    });
+                    actions.append(download, remove);
                     actionCell.appendChild(actions);
                     row.appendChild(actionCell);
                     body.appendChild(row);
@@ -154,11 +181,38 @@
                 });
                 search.addEventListener("input", applyFilters);
                 typeFilter.addEventListener("change", applyFilters);
-            } catch (requestError) {
-                body.replaceChildren();
-                error.textContent = requestError.message || "Unable to load documents.";
-                error.hidden = false;
+                } catch (requestError) {
+                    body.replaceChildren();
+                    error.textContent = requestError.message || "Unable to load documents.";
+                    error.hidden = false;
+                }
             }
+
+            uploadForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!uploadForm.reportValidity()) return;
+                const submit = uploadForm.querySelector('button[type="submit"]');
+                if (submit) {
+                    submit.disabled = true;
+                    submit.textContent = "Uploading…";
+                }
+                const formData = new FormData(uploadForm);
+                try {
+                    await window.EVApi.upload("/documents", formData);
+                    uploadForm.reset();
+                    await loadDocuments();
+                } catch (uploadError) {
+                    error.textContent = uploadError.message || "Unable to upload document.";
+                    error.hidden = false;
+                } finally {
+                    if (submit) {
+                        submit.disabled = false;
+                        submit.textContent = "Upload document";
+                    }
+                }
+            });
+
+            await loadDocuments();
         })();
     </script>
 </body>

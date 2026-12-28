@@ -1,4 +1,3 @@
-
 <?php
 
 function password_hash_value(string $password): string

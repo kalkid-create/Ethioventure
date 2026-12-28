@@ -460,3 +460,44 @@
         display: none;
     }
 }
+/* Ethiopian location autocomplete */
+.location-autocomplete {
+    position: relative;
+}
+
+.location-suggestions {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 4px 0 0;
+    padding: 6px;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.location-suggestion {
+    padding: 9px 10px;
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.location-suggestion:hover,
+.location-suggestion.active {
+    color: var(--primary);
+    background: #edf5ff;
+}
+
+@media (max-width: 650px) {
+    .location-suggestions {
+        max-height: 210px;
+    }
+}

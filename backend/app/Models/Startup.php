@@ -2,6 +2,24 @@
 
 class Startup
 {
+    public const ALLOWED_INDUSTRIES = [
+        'agriculture',
+        'climate-energy',
+        'education',
+        'finance',
+        'healthcare',
+        'technology',
+        'other',
+    ];
+
+    public const ALLOWED_STAGES = [
+        'idea',
+        'pre-seed',
+        'seed',
+        'series-a',
+        'growth',
+    ];
+
     private const PROFILE_SELECT = '
         SELECT
             s.id,
@@ -91,8 +109,16 @@ class Startup
 
     public function createProfile(int $userId, array $profile): int
     {
-        $industryId = $this->resolveIndustryId($profile['industry']);
-        $statement = db()->prepare(
+        return $this->createProfileWithPdo(db(), $userId, $profile);
+    }
+
+    public function createProfileWithPdo(PDO $pdo, int $userId, array $profile): int
+    {
+        $industryId = $this->resolveIndustryIdWithPdo(
+            $pdo,
+            $profile['industry']
+        );
+        $statement = $pdo->prepare(
             'INSERT INTO startups (
                 user_id, name, industry_id, description, funding_needed,
                 stage, location, website, contact_email, contact_phone,
@@ -114,7 +140,7 @@ class Startup
             $profile['team_size'],
         ]);
 
-        return (int) db()->lastInsertId();
+        return (int) $pdo->lastInsertId();
     }
 
     public function updateProfileForUser(int $userId, array $profile): bool
@@ -168,12 +194,41 @@ class Startup
 
     private function resolveIndustryId(string $industry): int
     {
-        $statement = db()->prepare(
+        return $this->resolveIndustryIdWithPdo(db(), $industry);
+    }
+
+    public function resolveIndustryIdWithPdo(PDO $pdo, string $industry): int
+    {
+        if (!in_array($industry, self::ALLOWED_INDUSTRIES, true)) {
+            throw new InvalidArgumentException('Unsupported industry.');
+        }
+
+        $statement = $pdo->prepare(
+            'SELECT id FROM industries WHERE name = ? LIMIT 1'
+        );
+        $statement->execute([$industry]);
+        $industryId = $statement->fetchColumn();
+
+        if ($industryId !== false) {
+            return (int) $industryId;
+        }
+
+        $statement = $pdo->prepare(
             'INSERT INTO industries (name) VALUES (?)
              ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)'
         );
         $statement->execute([$industry]);
 
-        return (int) db()->lastInsertId();
+        $industryId = (int) $pdo->lastInsertId();
+        if ($industryId > 0) {
+            return $industryId;
+        }
+
+        $statement = $pdo->prepare(
+            'SELECT id FROM industries WHERE name = ? LIMIT 1'
+        );
+        $statement->execute([$industry]);
+
+        return (int) $statement->fetchColumn();
     }
 }

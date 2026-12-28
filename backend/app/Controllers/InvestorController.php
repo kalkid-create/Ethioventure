@@ -3,6 +3,9 @@
 require_once __DIR__ . '/../Middleware/InvestorMiddleware.php';
 require_once __DIR__ . '/../Models/Investor.php';
 require_once __DIR__ . '/../Models/Match.php';
+require_once __DIR__ . '/../Models/Startup.php';
+require_once __DIR__ . '/../Models/FundingRequest.php';
+require_once __DIR__ . '/../Models/Investment.php';
 require_once __DIR__ . '/../Services/MatchingService.php';
 
 class InvestorController
@@ -261,6 +264,65 @@ class InvestorController
                 (int) AuthMiddleware::userId()
             ),
         ]);
+    }
+
+    public function fundingRequests(): void
+    {
+        InvestorMiddleware::check();
+        json_response([
+            'items' => (new FundingRequest())->openRequests(),
+        ]);
+    }
+
+    public function createInvestment(): void
+    {
+        InvestorMiddleware::check();
+        $profile = (new Investor())->findByUserId(
+            (int) AuthMiddleware::userId()
+        );
+        if ($profile === null) {
+            json_response(['error' => 'Investor profile not found'], 404);
+        }
+
+        $input = $this->requestData();
+        $startupId = filter_var(
+            $input['startup_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+        $amountValue = $input['amount'] ?? null;
+        $amount = is_numeric($amountValue) ? (float) $amountValue : 0.0;
+        $status = $input['status'] ?? 'pending';
+
+        if ($startupId === false || $startupId < 1) {
+            json_response(['error' => 'A valid startup_id is required'], 422);
+        }
+        if ($amount <= 0 || $amount > 999999999999999) {
+            json_response(['error' => 'Enter a positive investment amount'], 422);
+        }
+        if (!in_array($status, ['pending', 'approved', 'completed', 'cancelled'], true)) {
+            json_response(['error' => 'Invalid investment status'], 422);
+        }
+
+        $startup = (new Startup())->findById((string) $startupId);
+        if ($startup === null) {
+            json_response(['error' => 'Startup not found'], 404);
+        }
+
+        $id = (new Investment())->createForInvestor(
+            (int) $profile['id'],
+            $startupId,
+            $amount,
+            $status
+        );
+        json_response([
+            'message' => 'Investment activity recorded.',
+            'item' => [
+                'id' => $id,
+                'startup_id' => $startupId,
+                'amount' => number_format($amount, 2, '.', ''),
+                'status' => $status,
+            ],
+        ], 201);
     }
 
     private function requestData(): array

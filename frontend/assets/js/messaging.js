@@ -18,12 +18,13 @@
 
         endpoints: {
             conversations: "/conversations",
-            messages: "/messages",
+            messages: "/conversations",
             send: "/messages",
-            markRead: "/messages/read"
+            markRead: "/conversations"
         },
 
         currentConversationId: null,
+        currentUserId: null,
         conversations: [],
         messages: [],
         isLoading: false,
@@ -159,10 +160,22 @@
 
                 const name = document.createElement("strong");
                 name.textContent =
-                    conversation.name ||
-                    conversation.other_user_name ||
-                    conversation.participant_name ||
-                    "User";
+                    (
+                        this.currentUserId !== null &&
+                        Number(conversation.startup_user_id) === Number(this.currentUserId)
+                    )
+                        ? (conversation.investor_name || "Investor")
+                        : (
+                            this.currentUserId !== null &&
+                            Number(conversation.investor_user_id) === Number(this.currentUserId)
+                        )
+                            ? (conversation.startup_name || "Startup")
+                            : (
+                                conversation.name ||
+                                conversation.other_user_name ||
+                                conversation.participant_name ||
+                                "User"
+                            );
 
                 const preview = document.createElement("p");
                 preview.textContent =
@@ -210,7 +223,7 @@
 
             try {
                 const endpoint =
-                    `${this.endpoints.messages}/${encodeURIComponent(conversationId)}`;
+                    `${this.endpoints.messages}/${encodeURIComponent(conversationId)}/messages`;
 
                 const response = await window.EVApi.get(endpoint);
 
@@ -276,7 +289,10 @@
                 const isMine = Boolean(
                     message.is_mine ||
                     message.is_sender ||
-                    message.sender_id === message.current_user_id
+                    (
+                        this.currentUserId !== null &&
+                        Number(message.sender_id) === Number(this.currentUserId)
+                    )
                 );
 
                 item.className = isMine
@@ -284,7 +300,11 @@
                     : "message-item received";
 
                 const content = document.createElement("p");
-                content.textContent = message.content || message.message || "";
+                content.textContent =
+                    message.body ||
+                    message.content ||
+                    message.message ||
+                    "";
 
                 const time = document.createElement("small");
                 time.textContent = this.formatTime(
@@ -342,7 +362,7 @@
                     this.endpoints.send,
                     {
                         conversation_id: this.currentConversationId,
-                        content: content
+                        body: content
                     }
                 );
 
@@ -378,10 +398,8 @@
 
             try {
                 await window.EVApi.post(
-                    this.endpoints.markRead,
-                    {
-                        conversation_id: conversationId
-                    }
+                    `${this.endpoints.markRead}/${encodeURIComponent(conversationId)}/read`,
+                    {}
                 );
             } catch (error) {
                 console.error("Mark as read error:", error);
@@ -499,6 +517,18 @@
             this.initializeConversationActions();
             this.initializeMessageForm();
             this.initializeRefresh();
+
+            if (window.EVApi && typeof window.EVApi.getCurrentUser === "function") {
+                window.EVApi.getCurrentUser()
+                    .then((response) => {
+                        const user = response?.user || response?.data?.user || response?.data;
+                        if (user && user.id) {
+                            this.currentUserId = Number(user.id);
+                            this.loadConversations();
+                        }
+                    })
+                    .catch(() => {});
+            }
 
             if (document.querySelector("[data-conversation-list]")) {
                 this.loadConversations();

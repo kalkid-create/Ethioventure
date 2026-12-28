@@ -57,6 +57,24 @@
                     <p class="empty-state" role="status">Loading investment history…</p>
                 </div>
             </section>
+            <section class="dashboard-section mt-6" aria-labelledby="record-investment-heading">
+                <div class="dashboard-section-header"><h2 id="record-investment-heading">Record investment activity</h2></div>
+                <div class="dashboard-card">
+                    <form data-investor-form="investment">
+                        <div data-investor-message role="status" aria-live="polite"></div>
+                        <div class="input-group"><label for="investment-startup-id">Startup ID</label><input class="form-control" id="investment-startup-id" name="startup_id" type="number" min="1" required></div>
+                        <div class="input-group"><label for="investment-amount">Amount (ETB)</label><input class="form-control" id="investment-amount" name="amount" type="number" min="1" step="0.01" required></div>
+                        <div class="input-group"><label for="investment-status">Status</label><select class="form-control" id="investment-status" name="status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+                        <button class="btn btn-primary" type="submit">Record activity</button>
+                    </form>
+                </div>
+            </section>
+            <section class="dashboard-section mt-6" aria-labelledby="funding-opportunities-heading">
+                <div class="dashboard-section-header"><h2 id="funding-opportunities-heading">Open funding requests</h2></div>
+                <div class="dashboard-card" data-investor-funding-requests aria-live="polite">
+                    <p class="empty-state">Loading open funding requests…</p>
+                </div>
+            </section>
             <footer class="main-footer"><div class="footer-bottom"><p>&copy; <span data-current-year></span> Ethio Venture</p><a href="../../index.html">Back to home</a></div></footer>
         </main>
     </div>

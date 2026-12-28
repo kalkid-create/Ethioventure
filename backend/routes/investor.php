@@ -7,6 +7,8 @@ return [
     ['/api/investors/profile-image', 'POST', 'InvestorController@uploadImage'],
     ['/api/investors/dashboard', 'GET', 'InvestorController@dashboard'],
     ['/api/investors/investments', 'GET', 'InvestorController@investments'],
+    ['/api/investors/investments', 'POST', 'InvestorController@createInvestment'],
+    ['/api/investors/funding-requests', 'GET', 'InvestorController@fundingRequests'],
     ['/api/investors/matches', 'GET', 'InvestorController@matches'],
     ['/api/investors/{id}', 'GET', 'InvestorController@show'],
 ];

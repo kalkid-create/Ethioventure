@@ -26,6 +26,7 @@ public/uploads/*
 *.bak
 *.swp
 Thumbs.db
+backend/database/seeders/DEMO-CREDENTIALS.local.md
 
 # Frontend dependencies and build files
 node_modules/
@@ -39,3 +40,4 @@ build/
 # Runtime files
 /backend/storage/*
 !/backend/storage/.gitkeep
+!/backend/storage/.htaccess

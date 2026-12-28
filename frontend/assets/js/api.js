@@ -22,6 +22,30 @@ const EVApi = {
         "Accept": "application/json"
     },
 
+    csrfToken: null,
+
+    async getCsrfToken() {
+        if (this.csrfToken) {
+            return this.csrfToken;
+        }
+
+        const response = await fetch(`${this.baseURL}/auth/csrf`, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.csrfToken) {
+            throw new Error("Unable to initialize secure request handling.");
+        }
+
+        this.csrfToken = data.csrfToken;
+        return this.csrfToken;
+    },
+
     // Authentication token
     getToken() {
         return localStorage.getItem("ev_token");
@@ -47,10 +71,17 @@ const EVApi = {
     async request(endpoint, options = {}) {
 
         const url = `${this.baseURL}${endpoint}`;
+        const method = (options.method || "GET").toUpperCase();
+        const headers = this.getHeaders(options.headers || {});
+
+        if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+            const csrfToken = await this.getCsrfToken();
+            headers["X-CSRF-Token"] = csrfToken;
+        }
 
         const config = {
-            method: options.method || "GET",
-            headers: this.getHeaders(options.headers || {}),
+            method,
+            headers,
             credentials: "same-origin"
         };
 
@@ -96,11 +127,20 @@ const EVApi = {
                 error.status = response.status;
                 error.data = data;
 
+                if (response.status === 403 && data.error &&
+                    data.error.toLowerCase().includes("csrf")) {
+                    this.csrfToken = null;
+                }
+
                 if (response.status === 401) {
                     this.handleUnauthorized();
                 }
 
                 throw error;
+            }
+
+            if (data.csrfToken) {
+                this.csrfToken = data.csrfToken;
             }
 
             return data;
@@ -164,6 +204,7 @@ const EVApi = {
     async upload(endpoint, formData, options = {}) {
 
         const headers = this.getHeaders(options.headers || {});
+        headers["X-CSRF-Token"] = await this.getCsrfToken();
 
         // Browser must set multipart Content-Type and boundary.
         delete headers["Content-Type"];

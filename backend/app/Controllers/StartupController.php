@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Middleware/StartupMiddleware.php';
 require_once __DIR__ . '/../Models/Startup.php';
+require_once __DIR__ . '/../Models/FundingRequest.php';
 require_once __DIR__ . '/../Services/MatchingService.php';
 
 class StartupController
@@ -226,6 +227,87 @@ class StartupController
         ]);
     }
 
+    public function dashboard(): void
+    {
+        StartupMiddleware::check();
+        $userId = (int) AuthMiddleware::userId();
+        $profile = (new Startup())->findByUserId($userId);
+        if ($profile === null) {
+            json_response([
+                'profile' => null,
+                'stats' => [
+                    'profile_completion' => 0,
+                    'match_count' => 0,
+                    'funding_request_count' => 0,
+                    'accepted_connection_count' => 0,
+                    'unread_message_count' => 0,
+                    'unread_notification_count' => 0,
+                ],
+            ]);
+        }
+
+        $startupId = (int) $profile['id'];
+        $matchStatement = db()->prepare(
+            'SELECT COUNT(*) FROM matches WHERE startup_id = ?'
+        );
+        $matchStatement->execute([$startupId]);
+        $matchCount = (int) $matchStatement->fetchColumn();
+
+        $acceptedStatement = db()->prepare(
+            "SELECT COUNT(*) FROM matches
+             WHERE startup_id = ? AND status IN ('accepted', 'connected')"
+        );
+        $acceptedStatement->execute([$startupId]);
+        $acceptedCount = (int) $acceptedStatement->fetchColumn();
+
+        $fundingStatement = db()->prepare(
+            'SELECT COUNT(*) FROM funding_requests WHERE startup_id = ?'
+        );
+        $fundingStatement->execute([$startupId]);
+        $fundingCount = (int) $fundingStatement->fetchColumn();
+
+        $messageStatement = db()->prepare(
+            'SELECT COUNT(*) FROM messages WHERE recipient_id = ? AND read_at IS NULL'
+        );
+        $messageStatement->execute([$userId]);
+        $unreadMessages = (int) $messageStatement->fetchColumn();
+
+        $notificationStatement = db()->prepare(
+            'SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0'
+        );
+        $notificationStatement->execute([$userId]);
+        $unreadNotifications = (int) $notificationStatement->fetchColumn();
+
+        $fields = [
+            'name',
+            'industry',
+            'description',
+            'location',
+            'stage',
+            'website',
+            'funding_goal',
+            'contact_email',
+        ];
+        $completed = 0;
+        foreach ($fields as $field) {
+            if (isset($profile[$field]) && trim((string) $profile[$field]) !== '') {
+                $completed++;
+            }
+        }
+
+        json_response([
+            'profile' => $this->profileWithCompletion($profile),
+            'stats' => [
+                'profile_completion' => (int) round(($completed / count($fields)) * 100),
+                'match_count' => $matchCount,
+                'funding_request_count' => $fundingCount,
+                'accepted_connection_count' => $acceptedCount,
+                'unread_message_count' => $unreadMessages,
+                'unread_notification_count' => $unreadNotifications,
+            ],
+        ]);
+    }
+
     public function fundingRequests(): void
     {
         StartupMiddleware::check();
@@ -239,6 +321,113 @@ class StartupController
 
         $items = (new Startup())->fundingRequests((int) $profile['id']);
         json_response(['items' => $items]);
+    }
+
+    public function createFundingRequest(): void
+    {
+        StartupMiddleware::check();
+        $profile = (new Startup())->findByUserId(
+            (int) AuthMiddleware::userId()
+        );
+        if ($profile === null) {
+            json_response(['error' => 'Startup profile not found'], 404);
+        }
+
+        $input = $this->requestData();
+        [$amount, $title, $description, $status, $errors] =
+            $this->validateFundingRequest($input);
+        if ($errors !== []) {
+            json_response(['error' => 'Invalid funding request', 'errors' => $errors], 422);
+        }
+
+        $id = (new FundingRequest())->createForStartup(
+            (int) $profile['id'],
+            $amount,
+            $title,
+            $description,
+            $status
+        );
+        json_response([
+            'message' => 'Funding request created.',
+            'item' => [
+                'id' => $id,
+                'amount' => number_format($amount, 2, '.', ''),
+                'title' => $title,
+                'description' => $description,
+                'status' => $status,
+            ],
+        ], 201);
+    }
+
+    public function updateFundingRequest(string $id): void
+    {
+        StartupMiddleware::check();
+        if (!ctype_digit($id) || (int) $id < 1) {
+            json_response(['error' => 'Funding request not found'], 404);
+        }
+
+        $profile = (new Startup())->findByUserId(
+            (int) AuthMiddleware::userId()
+        );
+        if ($profile === null) {
+            json_response(['error' => 'Startup profile not found'], 404);
+        }
+
+        $input = $this->requestData();
+        [$amount, $title, $description, $status, $errors] =
+            $this->validateFundingRequest($input);
+        if ($errors !== []) {
+            json_response(['error' => 'Invalid funding request', 'errors' => $errors], 422);
+        }
+
+        $updated = (new FundingRequest())->updateForStartup(
+            (int) $id,
+            (int) $profile['id'],
+            $amount,
+            $title,
+            $description,
+            $status
+        );
+        if (!$updated) {
+            json_response([
+                'error' => 'Funding request not found or cannot be edited.',
+            ], 404);
+        }
+
+        json_response(['message' => 'Funding request updated.']);
+    }
+
+    private function validateFundingRequest(array $input): array
+    {
+        $errors = [];
+        $amountValue = $input['amount'] ?? null;
+        $title = $input['title'] ?? null;
+        $description = $input['description'] ?? $input['purpose'] ?? null;
+        $status = $input['status'] ?? 'draft';
+
+        $amount = is_numeric($amountValue) ? (float) $amountValue : 0.0;
+        if ($amount <= 0 || $amount > 999999999999999) {
+            $errors['amount'] = 'Enter a positive funding amount.';
+        }
+        if (!is_string($title) || mb_strlen(trim($title)) < 3 ||
+            mb_strlen(trim($title)) > 180) {
+            $errors['title'] = 'Title must contain between 3 and 180 characters.';
+        }
+        if (!is_string($description) || mb_strlen(trim($description)) < 20 ||
+            mb_strlen(trim($description)) > 2000) {
+            $errors['description'] = 'Description must contain between 20 and 2000 characters.';
+        }
+        if (!is_string($status) || !in_array($status, ['draft', 'open'], true)) {
+            $errors['status'] = 'Status must be draft or open.';
+        }
+
+        return [
+            $amount,
+            is_string($title) ? trim($title) : '',
+            is_string($description) ? trim($description) : '',
+            is_string($status) ? $status : 'draft',
+            $errors,
+        ];
     }
 
     private function requestData(): array
@@ -283,15 +472,7 @@ class StartupController
             $errors['name'] = 'Startup name must contain at least 2 characters.';
         }
         if (($values['industry'] ?? '') === '' ||
-            !in_array($values['industry'], [
-                'agriculture',
-                'climate-energy',
-                'education',
-                'finance',
-                'healthcare',
-                'technology',
-                'other',
-            ], true)) {
+            !in_array($values['industry'], Startup::ALLOWED_INDUSTRIES, true)) {
             $errors['industry'] = 'Choose a supported industry.';
         }
         if (($values['location'] ?? '') === '') {
@@ -300,13 +481,11 @@ class StartupController
         if (strlen($values['description'] ?? '') < 20) {
             $errors['description'] = 'Description must contain at least 20 characters.';
         }
-        if (!in_array($values['funding_stage'] ?? '', [
-            'idea',
-            'pre-seed',
-            'seed',
-            'series-a',
-            'growth',
-        ], true)) {
+        if (!in_array(
+            $values['funding_stage'] ?? '',
+            Startup::ALLOWED_STAGES,
+            true
+        )) {
             $errors['funding_stage'] = 'Choose a supported funding stage.';
         }
         if (!filter_var($values['contact_email'] ?? '', FILTER_VALIDATE_EMAIL)) {
@@ -451,25 +630,11 @@ class StartupController
         }
 
         if (($values['industry'] ?? '') !== '' &&
-            !in_array($values['industry'], [
-                'agriculture',
-                'climate-energy',
-                'education',
-                'finance',
-                'healthcare',
-                'technology',
-                'other',
-            ], true)) {
+            !in_array($values['industry'], Startup::ALLOWED_INDUSTRIES, true)) {
             $errors['industry'] = 'Choose a supported industry filter.';
         }
         if (($values['stage'] ?? '') !== '' &&
-            !in_array($values['stage'], [
-                'idea',
-                'pre-seed',
-                'seed',
-                'series-a',
-                'growth',
-            ], true)) {
+            !in_array($values['stage'], Startup::ALLOWED_STAGES, true)) {
             $errors['stage'] = 'Choose a supported funding stage filter.';
         }
 

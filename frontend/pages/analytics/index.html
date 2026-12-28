@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../../assets/css/admin.css">
     <link rel="stylesheet" href="../../assets/css/footer.css">
     <link rel="stylesheet" href="../../assets/css/responsive.css">
+    <link rel="stylesheet" href="../../assets/css/charts.css">
     <style>
         :root { --primary-color: var(--primary); --white: var(--surface); --background-light: var(--background); --border-color: var(--border); --primary-light: #edf5ff; }
         .admin-chart-container canvas { width: 100%; }
@@ -76,6 +77,7 @@
     <script src="../../assets/js/main.js"></script>
     <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/navigation.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="../../assets/js/charts.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script>
@@ -118,7 +120,12 @@
                     ];
                     series.forEach(([key, canvasId, method]) => {
                         const item = data[key];
-                        if (Array.isArray(item?.labels) && Array.isArray(item?.values)) {
+                        if (
+                            Array.isArray(item?.labels) &&
+                            Array.isArray(item?.values) &&
+                            item.labels.length > 0 &&
+                            item.values.length > 0
+                        ) {
                             window.EVCharts[method](canvasId, item.labels, item.values);
                             chartCount += 1;
                         } else {
@@ -138,22 +145,11 @@
                 }
             }
 
-            function loadChartLibrary() {
-                const library = document.createElement("script");
-                library.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
-                library.onload = loadAnalytics;
-                library.onerror = function () {
-                    state.textContent = "Charts are unavailable because the chart library could not be loaded.";
-                    state.setAttribute("role", "alert");
-                };
-                document.head.appendChild(library);
-            }
-
             refresh.addEventListener("click", loadAnalytics);
             if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", loadChartLibrary, { once: true });
+                document.addEventListener("DOMContentLoaded", loadAnalytics, { once: true });
             } else {
-                loadChartLibrary();
+                loadAnalytics();
             }
         })();
     </script>

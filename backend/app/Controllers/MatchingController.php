@@ -109,6 +109,90 @@ class MatchingController
         ]);
     }
 
+    public function requestConnection(string $id): void
+    {
+        AuthMiddleware::requireRole('startup');
+        if (!ctype_digit($id) || (int) $id < 1) {
+            json_response(['error' => 'Match not found'], 404);
+        }
+
+        $input = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($input)) {
+            json_response(['error' => 'Request body must be a JSON object'], 400);
+        }
+        $message = $input['message'] ?? $input['introductory_message'] ?? null;
+        if (!is_string($message)) {
+            json_response(['error' => 'An introductory message is required'], 422);
+        }
+
+        try {
+            $result = (new MatchingService())->requestConnection(
+                (int) $id,
+                (int) AuthMiddleware::userId(),
+                $message
+            );
+            json_response([
+                'message' => 'Connection request sent.',
+                'item' => $result,
+            ]);
+        } catch (InvalidArgumentException $error) {
+            json_response(['error' => $error->getMessage()], 422);
+        } catch (RuntimeException $error) {
+            json_response(['error' => $error->getMessage()], 409);
+        } catch (PDOException $error) {
+            error_log('Connection request failed: ' . $error->getMessage());
+            json_response(['error' => 'Unable to send connection request'], 500);
+        }
+    }
+
+    public function acceptConnection(string $id): void
+    {
+        AuthMiddleware::requireRole('investor');
+        if (!ctype_digit($id) || (int) $id < 1) {
+            json_response(['error' => 'Match not found'], 404);
+        }
+
+        try {
+            $result = (new MatchingService())->acceptConnection(
+                (int) $id,
+                (int) AuthMiddleware::userId()
+            );
+            json_response([
+                'message' => 'Connection request accepted.',
+                'item' => $result,
+            ]);
+        } catch (RuntimeException $error) {
+            json_response(['error' => $error->getMessage()], 409);
+        } catch (PDOException $error) {
+            error_log('Connection acceptance failed: ' . $error->getMessage());
+            json_response(['error' => 'Unable to accept connection request'], 500);
+        }
+    }
+
+    public function declineConnection(string $id): void
+    {
+        AuthMiddleware::requireRole('investor');
+        if (!ctype_digit($id) || (int) $id < 1) {
+            json_response(['error' => 'Match not found'], 404);
+        }
+
+        try {
+            $result = (new MatchingService())->declineConnection(
+                (int) $id,
+                (int) AuthMiddleware::userId()
+            );
+            json_response([
+                'message' => 'Connection request declined.',
+                'item' => $result,
+            ]);
+        } catch (RuntimeException $error) {
+            json_response(['error' => $error->getMessage()], 409);
+        } catch (PDOException $error) {
+            error_log('Connection decline failed: ' . $error->getMessage());
+            json_response(['error' => 'Unable to decline connection request'], 500);
+        }
+    }
+
     private function refreshForRole(?string $role, int $userId): int
     {
         $service = new MatchingService();
