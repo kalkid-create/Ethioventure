@@ -24,7 +24,6 @@ class Notification
                 'Notification title and body are required.'
             );
         }
-
         if (mb_strlen($title) > 180) {
             throw new InvalidArgumentException(
                 'Notification title is too long.'

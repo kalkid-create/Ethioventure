@@ -17,7 +17,6 @@ class MessagingService
         $this->messageModel = new Message();
         $this->notificationService = new NotificationService();
     }
-
     /**
      * Get all conversations belonging to a user.
      */
