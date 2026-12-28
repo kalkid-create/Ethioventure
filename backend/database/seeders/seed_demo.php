@@ -23,6 +23,83 @@ if (!in_array($environment, ['local', 'development', 'testing'], true)) {
 }
 
 $pdo = db();
+$requiredColumns = [
+    'matches' => [
+        'industry_score',
+        'stage_score',
+        'investment_score',
+        'location_score',
+        'reasons',
+        'connection_request_message',
+        'connection_requested_by_user_id',
+        'connection_requested_at',
+        'connection_responded_at',
+    ],
+    'conversations' => ['updated_at'],
+    'messages' => ['recipient_id', 'read_at'],
+    'notifications' => [
+        'notification_type',
+        'related_type',
+        'related_id',
+        'action_url',
+        'read_at',
+    ],
+];
+$columnLookup = $pdo->prepare(
+    'SELECT COLUMN_TYPE
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = ?
+       AND COLUMN_NAME = ?
+     LIMIT 1'
+);
+$missingSchema = [];
+foreach ($requiredColumns as $table => $columns) {
+    foreach ($columns as $column) {
+        $columnLookup->execute([$table, $column]);
+        if ($columnLookup->fetchColumn() === false) {
+            $missingSchema[] = $table . '.' . $column;
+        }
+    }
+}
+$columnLookup->execute(['matches', 'status']);
+$matchStatusType = $columnLookup->fetchColumn();
+if (!is_string($matchStatusType) ||
+    strpos($matchStatusType, "'connection_requested'") === false) {
+    $missingSchema[] = 'matches.status connection-request states';
+}
+$requiredUniqueIndexes = [
+    'matches' => [
+        'unique_match' => ['startup_id', 'investor_id'],
+    ],
+    'conversations' => [
+        'uq_conversations_match' => ['match_id'],
+    ],
+];
+$indexColumns = $pdo->prepare(
+    'SELECT COLUMN_NAME
+     FROM information_schema.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = ?
+       AND INDEX_NAME = ?
+       AND NON_UNIQUE = 0
+     ORDER BY SEQ_IN_INDEX'
+);
+foreach ($requiredUniqueIndexes as $table => $indexes) {
+    foreach ($indexes as $index => $expectedColumns) {
+        $indexColumns->execute([$table, $index]);
+        if ($indexColumns->fetchAll(PDO::FETCH_COLUMN) !== $expectedColumns) {
+            $missingSchema[] = $table . '.' . $index . ' unique index';
+        }
+    }
+}
+if ($missingSchema !== []) {
+    throw new RuntimeException(
+        'Apply the required database migrations before running the demo seeder. '
+        . 'Missing schema: ' . implode(', ', $missingSchema)
+    );
+}
+
 $demoPassword = (string) env('DEMO_ACCOUNT_PASSWORD', '');
 if (strlen($demoPassword) < 12) {
     throw new RuntimeException(

@@ -31,9 +31,25 @@ class AuthMiddleware
     {
         self::startSession();
 
-        if (self::userId() === null) {
+        $userId = self::userId();
+        if ($userId === null) {
             json_response([
                 'error' => 'Unauthorized. Please log in first.'
+            ], 401);
+        }
+
+        $statement = db()->prepare(
+            'SELECT role, status FROM users WHERE id = ? LIMIT 1'
+        );
+        $statement->execute([$userId]);
+        $user = $statement->fetch();
+        if (!$user ||
+            $user['status'] !== 'active' ||
+            $user['role'] !== self::role()) {
+            $_SESSION = [];
+            session_destroy();
+            json_response([
+                'error' => 'Your account is no longer authorized. Please log in again.'
             ], 401);
         }
     }

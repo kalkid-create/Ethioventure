@@ -17,17 +17,26 @@ class AuthService
             $username === '' ||
             $password === '' ||
             $from === '') {
-            $directory = __DIR__ . '/../../storage/reset-links';
-            if (!is_dir($directory) && !mkdir($directory, 0750, true)) {
+            $privateDataDirectory = getenv('LOCALAPPDATA') ?: sys_get_temp_dir();
+            $directory = rtrim(
+                $privateDataDirectory,
+                DIRECTORY_SEPARATOR
+            ) . DIRECTORY_SEPARATOR . 'EthioVenture'
+                . DIRECTORY_SEPARATOR . 'reset-links';
+            if (!is_dir($directory) &&
+                !mkdir($directory, 0700, true) &&
+                !is_dir($directory)) {
                 error_log('Unable to create local password reset link directory');
                 return false;
             }
+            @chmod($directory, 0700);
             $linkFile = $directory . DIRECTORY_SEPARATOR . 'reset-links.log';
             $record = gmdate('Y-m-d H:i:s') . ' ' . $recipient . ' ' . $resetUrl . PHP_EOL;
             if (!@file_put_contents($linkFile, $record, FILE_APPEND | LOCK_EX)) {
                 error_log('Unable to persist local password reset link');
                 return false;
             }
+            @chmod($linkFile, 0600);
             return true;
         }
 

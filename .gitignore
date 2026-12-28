@@ -26,6 +26,14 @@ public/uploads/*
 *.bak
 *.swp
 Thumbs.db
+
+# Local database backups and dumps
+/backend/database/backups/
+/backend/database/dumps/
+/backend/database/*backup*.sql
+/backend/database/*dump*.sql
+*.sql.gz
+*.dump
 backend/database/seeders/DEMO-CREDENTIALS.local.md
 
 # Frontend dependencies and build files

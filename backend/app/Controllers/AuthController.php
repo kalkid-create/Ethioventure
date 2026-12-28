@@ -364,12 +364,18 @@ class AuthController
                     ]);
                     $pdo->commit();
 
-                    $appUrl = rtrim(
-                        (string) env('APP_URL', 'http://localhost/Ethio Venture'),
+                    $frontendUrl = rtrim(
+                        trim((string) env(
+                            'FRONTEND_URL',
+                            'http://localhost/Ethio%20Venture/frontend'
+                        )),
                         '/'
                     );
-                    $resetUrl = $appUrl
-                        . '/Ethio%20Venture/frontend/pages/auth/reset-password.html?token='
+                    if ($frontendUrl === '') {
+                        throw new RuntimeException('FRONTEND_URL must be configured.');
+                    }
+                    $resetUrl = $frontendUrl
+                        . '/pages/auth/reset-password.html?token='
                         . rawurlencode($plainToken);
 
                     (new AuthService())->sendPasswordResetEmail(
