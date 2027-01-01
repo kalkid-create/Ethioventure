@@ -49,3 +49,8 @@ build/
 /backend/storage/*
 !/backend/storage/.gitkeep
 !/backend/storage/.htaccess
+!/backend/storage/documents/
+/backend/storage/documents/*
+!/backend/storage/documents/demo-blue-nile-agritech-pitch.pdf
+!/backend/storage/documents/demo-lemat-learning-pilot.pdf
+!/backend/storage/documents/demo-walia-solar-pitch.pdf

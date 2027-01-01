@@ -5,9 +5,16 @@ require_once __DIR__ . '/app/Helpers/functions.php';
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
 
-$basePath = '/Ethio Venture/backend';
+$scriptName = str_replace(
+    '\\',
+    '/',
+    (string) ($_SERVER['SCRIPT_NAME'] ?? '')
+);
+$basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
 
-if (str_starts_with($path, $basePath)) {
+if ($basePath !== '' &&
+    $basePath !== '.' &&
+    str_starts_with($path, $basePath . '/')) {
     $path = substr($path, strlen($basePath));
 }
 
