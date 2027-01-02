@@ -9,7 +9,7 @@ class StartupController
 {
     public function index(): void
     {
-        AuthMiddleware::check();
+        AuthMiddleware::requireApproved();
         $filters = $this->startupFilters($_GET);
         $model = new Startup();
         $items = array_map(
@@ -22,7 +22,7 @@ class StartupController
 
     public function show(string $id): void
     {
-        AuthMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         if (!ctype_digit($id) || (int) $id < 1) {
             json_response(['error' => 'Startup not found'], 404);
@@ -230,6 +230,7 @@ class StartupController
     public function dashboard(): void
     {
         StartupMiddleware::check();
+        AuthMiddleware::requireApproved();
         $userId = (int) AuthMiddleware::userId();
         $profile = (new Startup())->findByUserId($userId);
         if ($profile === null) {
@@ -311,6 +312,7 @@ class StartupController
     public function fundingRequests(): void
     {
         StartupMiddleware::check();
+        AuthMiddleware::requireApproved();
         $profile = (new Startup())->findByUserId(
             (int) AuthMiddleware::userId()
         );
@@ -326,6 +328,7 @@ class StartupController
     public function createFundingRequest(): void
     {
         StartupMiddleware::check();
+        AuthMiddleware::requireApproved();
         $profile = (new Startup())->findByUserId(
             (int) AuthMiddleware::userId()
         );
@@ -362,6 +365,7 @@ class StartupController
     public function updateFundingRequest(string $id): void
     {
         StartupMiddleware::check();
+        AuthMiddleware::requireApproved();
         if (!ctype_digit($id) || (int) $id < 1) {
             json_response(['error' => 'Funding request not found'], 404);
         }

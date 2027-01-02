@@ -10,9 +10,18 @@ CREATE TABLE users (
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('startup','investor','admin') NOT NULL,
   status ENUM('pending','active','suspended') NOT NULL DEFAULT 'pending',
+  verification_status ENUM(
+    'INCOMPLETE','PENDING','APPROVED','REJECTED'
+  ) NOT NULL DEFAULT 'INCOMPLETE',
+  verification_submitted_at DATETIME NULL,
+  verification_reviewed_at DATETIME NULL,
+  verification_rejection_reason TEXT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- New and existing startup/investor accounts may sign in before
+-- their verification application is reviewed.
 
 CREATE TABLE industries (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -61,6 +70,27 @@ CREATE TABLE investors (
   UNIQUE KEY unique_investor_user (user_id),
   CONSTRAINT fk_investors_user
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE verification_applications (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  role ENUM('startup','investor') NOT NULL,
+  status ENUM('INCOMPLETE','PENDING','APPROVED','REJECTED')
+    NOT NULL DEFAULT 'INCOMPLETE',
+  application_data JSON NOT NULL,
+  rejection_reason TEXT NULL,
+  submitted_at DATETIME NULL,
+  reviewed_at DATETIME NULL,
+  reviewed_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_verification_application_user (user_id),
+  KEY idx_verification_status (status),
+  CONSTRAINT fk_verification_application_user
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_verification_application_reviewer
+    FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE funding_requests (
@@ -142,12 +172,18 @@ CREATE TABLE messages (
 CREATE TABLE documents (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id BIGINT UNSIGNED NOT NULL,
+  application_id BIGINT UNSIGNED NULL,
+  document_category VARCHAR(40) NULL,
   title VARCHAR(180) NOT NULL,
   file_path VARCHAR(255) NOT NULL,
   file_type VARCHAR(80) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_documents_application (application_id),
   CONSTRAINT fk_documents_user
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_documents_application
+    FOREIGN KEY (application_id)
+    REFERENCES verification_applications(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE notifications (

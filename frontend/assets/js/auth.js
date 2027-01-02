@@ -221,6 +221,20 @@
                 response?.data?.user?.role ||
                 response?.role ||
                 "";
+            const verificationStatus =
+                response?.user?.verification_status ||
+                response?.data?.user?.verification_status ||
+                "INCOMPLETE";
+
+            if (
+                (role === "startup" || role === "investor") &&
+                verificationStatus !== "APPROVED"
+            ) {
+                window.location.href = window.EthioVenture.resolveFrontendPath(
+                    `pages/${role}/verification.html`
+                );
+                return;
+            }
 
             if (role === "investor") {
                 window.location.href = window.EthioVenture.resolveFrontendPath(

@@ -5,7 +5,8 @@ class Document
     public function forUser(int $userId): array
     {
         $statement = db()->prepare(
-            'SELECT id, user_id, title, file_path, file_type, created_at
+            'SELECT id, user_id, application_id, document_category,
+                    title, file_path, file_type, created_at
              FROM documents
              WHERE user_id = ?
              ORDER BY created_at DESC, id DESC'
@@ -17,7 +18,8 @@ class Document
     public function findOwned(int $documentId, int $userId): ?array
     {
         $statement = db()->prepare(
-            'SELECT id, user_id, title, file_path, file_type, created_at
+            'SELECT id, user_id, application_id, document_category,
+                    title, file_path, file_type, created_at
              FROM documents
              WHERE id = ? AND user_id = ?
              LIMIT 1'
@@ -31,14 +33,45 @@ class Document
         int $userId,
         string $title,
         string $filePath,
-        string $fileType
+        string $fileType,
+        ?int $applicationId = null,
+        ?string $documentCategory = null
     ): int {
         $statement = db()->prepare(
-            'INSERT INTO documents (user_id, title, file_path, file_type)
-             VALUES (?, ?, ?, ?)'
+            'INSERT INTO documents (
+                user_id, application_id, document_category,
+                title, file_path, file_type
+             ) VALUES (?, ?, ?, ?, ?, ?)'
         );
-        $statement->execute([$userId, $title, $filePath, $fileType]);
+        $statement->execute([
+            $userId,
+            $applicationId,
+            $documentCategory,
+            $title,
+            $filePath,
+            $fileType,
+        ]);
         return (int) db()->lastInsertId();
+    }
+
+    public function findAccessible(int $documentId, int $userId): ?array
+    {
+        $statement = db()->prepare(
+            'SELECT id, user_id, application_id, document_category,
+                    title, file_path, file_type, created_at
+             FROM documents
+             WHERE id = ? AND (
+                user_id = ?
+                OR EXISTS (
+                    SELECT 1 FROM users
+                    WHERE id = ? AND role = ?
+                )
+             )
+             LIMIT 1'
+        );
+        $statement->execute([$documentId, $userId, $userId, 'admin']);
+        $document = $statement->fetch();
+        return $document ?: null;
     }
 
     public function deleteOwned(int $documentId, int $userId): bool

@@ -50,6 +50,47 @@ class DocumentController
             json_response(['error' => 'Document title must contain 1 to 180 characters'], 422);
         }
 
+        $category = $_POST['category'] ?? $_POST['document_category'] ?? null;
+        $applicationId = filter_var(
+            $_POST['application_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+        $allowedCategories = ['pitch_deck', 'supporting'];
+        if ($category === null || $applicationId === false || $applicationId < 1) {
+            json_response([
+                'error' => 'Document category and application_id are required',
+            ], 422);
+        }
+        if ($category !== null &&
+            (!is_string($category) || !in_array($category, $allowedCategories, true))) {
+            json_response(['error' => 'Invalid document category'], 422);
+        }
+        if ($category === 'pitch_deck' &&
+            AuthMiddleware::role() !== 'startup') {
+            json_response(['error' => 'Only startups can upload pitch decks'], 403);
+        }
+        if ($category === 'supporting' &&
+            AuthMiddleware::role() === 'admin') {
+            json_response(['error' => 'Administrators cannot upload applicant documents'], 403);
+        }
+
+        $verifiedApplicationId = null;
+        if ($category !== null) {
+            $application = db()->prepare(
+                'SELECT id FROM verification_applications
+                 WHERE user_id = ? AND id = ?
+                 LIMIT 1'
+            );
+            $application->execute([
+                (int) AuthMiddleware::userId(),
+                $applicationId,
+            ]);
+            $verifiedApplicationId = $application->fetchColumn();
+            if ($verifiedApplicationId === false) {
+                json_response(['error' => 'Verification application not found'], 404);
+            }
+        }
+
         $directory = __DIR__ . '/../../storage/documents';
         if (!is_dir($directory) && !mkdir($directory, 0750, true)) {
             error_log('Unable to create private document storage directory');
@@ -68,7 +109,9 @@ class DocumentController
                 (int) AuthMiddleware::userId(),
                 $title,
                 'storage/documents/' . $filename,
-                $mime
+                $mime,
+                $verifiedApplicationId ? (int) $verifiedApplicationId : null,
+                is_string($category) ? $category : null
             );
         } catch (Throwable $error) {
             unlink($destination);
@@ -93,7 +136,7 @@ class DocumentController
             json_response(['error' => 'Document not found'], 404);
         }
 
-        $document = (new Document())->findOwned(
+        $document = (new Document())->findAccessible(
             (int) $id,
             (int) AuthMiddleware::userId()
         );

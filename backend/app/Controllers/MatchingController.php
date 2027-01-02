@@ -24,6 +24,7 @@ class MatchingController
         if (!in_array($role, ['startup', 'investor'], true)) {
             json_response(['error' => 'Forbidden'], 403);
         }
+        AuthMiddleware::requireApproved();
 
         try {
             $this->refreshForRole($role, $userId);
@@ -64,6 +65,7 @@ class MatchingController
         if (!in_array($role, ['startup', 'investor'], true)) {
             json_response(['error' => 'Forbidden'], 403);
         }
+        AuthMiddleware::requireApproved();
 
         try {
             $matches = new MatchEntity();
@@ -90,6 +92,7 @@ class MatchingController
         if (!in_array($role, ['startup', 'investor'], true)) {
             json_response(['error' => 'Forbidden'], 403);
         }
+        AuthMiddleware::requireApproved();
 
         try {
             $processed = $this->refreshForRole($role, $userId);
@@ -112,6 +115,7 @@ class MatchingController
     public function requestConnection(string $id): void
     {
         AuthMiddleware::requireRole('startup');
+        AuthMiddleware::requireApproved();
         if (!ctype_digit($id) || (int) $id < 1) {
             json_response(['error' => 'Match not found'], 404);
         }
@@ -148,6 +152,7 @@ class MatchingController
     public function acceptConnection(string $id): void
     {
         AuthMiddleware::requireRole('investor');
+        AuthMiddleware::requireApproved();
         if (!ctype_digit($id) || (int) $id < 1) {
             json_response(['error' => 'Match not found'], 404);
         }
@@ -172,6 +177,7 @@ class MatchingController
     public function declineConnection(string $id): void
     {
         AuthMiddleware::requireRole('investor');
+        AuthMiddleware::requireApproved();
         if (!ctype_digit($id) || (int) $id < 1) {
             json_response(['error' => 'Match not found'], 404);
         }

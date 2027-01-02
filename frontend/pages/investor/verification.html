@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Investor Verification | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/verification.css">
+</head>
+<body data-verification-role="investor">
+<main class="verification-page">
+    <div class="verification-shell">
+        <header class="verification-header">
+            <h1>Complete investor verification</h1>
+            <p>Provide proof of investor identity or activity, save progress, and submit for administrator review.</p>
+            <span class="verification-status" data-verification-status>INCOMPLETE</span>
+            <div data-verification-message></div>
+        </header>
+        <section class="verification-card">
+            <form data-verification-form>
+                <div class="verification-grid">
+                    <div class="verification-field"><label for="full_name">Investor full name</label><input id="full_name" name="full_name" required></div>
+                    <div class="verification-field"><label for="organization_name">Investor or organization name</label><input id="organization_name" name="organization_name" required></div>
+                    <div class="verification-field"><label for="investor_type">Investor type</label><input id="investor_type" name="investor_type" required></div>
+                    <div class="verification-field full"><label for="organization_description">Organization description</label><textarea id="organization_description" name="organization_description" required></textarea></div>
+                    <div class="verification-field full"><label for="investment_experience">Investment experience</label><textarea id="investment_experience" name="investment_experience" required></textarea></div>
+                    <div class="verification-field full"><label for="portfolio">Previous investments or portfolio</label><textarea id="portfolio" name="portfolio" required></textarea></div>
+                    <div class="verification-field"><label for="industries_of_interest">Industries of interest</label><input id="industries_of_interest" name="industries_of_interest" required></div>
+                    <div class="verification-field"><label for="preferred_funding_stages">Preferred startup funding stages</label><input id="preferred_funding_stages" name="preferred_funding_stages" required></div>
+                    <div class="verification-field"><label for="investment_budget">Investment budget/range</label><input id="investment_budget" name="investment_budget" required></div>
+                    <div class="verification-field"><label for="preferred_locations">Preferred investment locations</label><input id="preferred_locations" name="preferred_locations" required></div>
+                    <div class="verification-field full"><label for="contact_information">Contact and professional information</label><textarea id="contact_information" name="contact_information" required></textarea></div>
+                    <div class="verification-field full"><label for="professional_profile">Website or professional profile</label><input id="professional_profile" name="professional_profile" type="url"></div>
+                    <div class="verification-field full"><label for="additional_information">Additional profile information</label><textarea id="additional_information" name="additional_information"></textarea></div>
+                    <div class="verification-field full"><label for="supporting_documents">Identity, organization or investment evidence (required)</label><input id="supporting_documents" name="supporting_documents" type="file" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx"></div>
+                </div>
+                <div class="verification-actions">
+                    <button type="button" class="btn btn-outline" data-save-draft>Save progress</button>
+                    <button type="submit" class="btn btn-primary">Submit for review</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/verification.js"></script>
+</body>
+</html>

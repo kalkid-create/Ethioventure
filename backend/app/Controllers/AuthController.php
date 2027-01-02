@@ -22,7 +22,7 @@ class AuthController
 
         $userId = (int) AuthMiddleware::userId();
         $statement = db()->prepare(
-            'SELECT id, name, email, role, status
+            'SELECT id, name, email, role, status, verification_status
              FROM users
              WHERE id = ?
              LIMIT 1'
@@ -212,15 +212,19 @@ class AuthController
             $pdo->beginTransaction();
 
             $stmt = $pdo->prepare(
-                'INSERT INTO users (name, email, password_hash, role)
-                 VALUES (?, ?, ?, ?)'
+                'INSERT INTO users (
+                    name, email, password_hash, role, status,
+                    verification_status
+                 ) VALUES (?, ?, ?, ?, ?, ?)'
             );
 
             $stmt->execute([
                 $name,
                 $email,
                 password_hash_value($password),
-                $role
+                $role,
+                'active',
+                'INCOMPLETE'
             ]);
 
             $userId = (int) $pdo->lastInsertId();
@@ -238,13 +242,14 @@ class AuthController
             $pdo->commit();
 
             json_response([
-                'message' => 'Registration successful. Your account is pending approval.',
+                'message' => 'Registration successful. You can sign in and complete verification.',
                 'user' => [
                     'id' => $userId,
                     'name' => $name,
                     'email' => $email,
                     'role' => $role,
-                    'status' => 'pending'
+                    'status' => 'active',
+                    'verification_status' => 'INCOMPLETE'
                 ]
             ], 201);
 
@@ -531,7 +536,8 @@ class AuthController
             $pdo = db();
 
             $stmt = $pdo->prepare(
-                'SELECT id, name, email, password_hash, role, status
+                'SELECT id, name, email, password_hash, role, status,
+                        verification_status
                  FROM users
                  WHERE email = ?
                  LIMIT 1'
@@ -549,7 +555,7 @@ class AuthController
 
             if ($user['status'] !== 'active') {
                 json_response([
-                    'error' => 'Your account is pending approval or suspended'
+                    'error' => 'Your account is suspended'
                 ], 403);
             }
 
@@ -569,7 +575,8 @@ class AuthController
                     'id' => (int) $user['id'],
                     'name' => $user['name'],
                     'email' => $user['email'],
-                    'role' => $user['role']
+                    'role' => $user['role'],
+                    'verification_status' => $user['verification_status']
                 ]
             ]);
 

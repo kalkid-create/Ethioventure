@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/../Middleware/AdminMiddleware.php';
 require_once __DIR__ . '/../Models/User.php';
+require_once __DIR__ . '/../Services/NotificationService.php';
 
 class AdminController
 {
@@ -69,6 +70,151 @@ class AdminController
             error_log('Admin status update failed: ' . $error->getMessage());
             json_response(['error' => 'Unable to update account status'], 500);
         }
+    }
+
+    public function verificationApplications(): void
+    {
+        AdminMiddleware::check();
+        $role = $_GET['role'] ?? null;
+        $status = $_GET['status'] ?? null;
+
+        $sql = 'SELECT va.id, va.user_id, va.role, va.status,
+                       va.application_data, va.rejection_reason,
+                       va.submitted_at, va.reviewed_at, va.updated_at,
+                       u.name, u.email
+                FROM verification_applications va
+                INNER JOIN users u ON u.id = va.user_id';
+        $conditions = [];
+        $parameters = [];
+        if (is_string($role) && in_array($role, ['startup', 'investor'], true)) {
+            $conditions[] = 'va.role = ?';
+            $parameters[] = $role;
+        }
+        if (is_string($status) && in_array(
+            $status,
+            ['INCOMPLETE', 'PENDING', 'APPROVED', 'REJECTED'],
+            true
+        )) {
+            $conditions[] = 'va.status = ?';
+            $parameters[] = $status;
+        }
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+        $sql .= ' ORDER BY va.submitted_at IS NULL, va.submitted_at DESC';
+
+        $statement = db()->prepare($sql);
+        $statement->execute($parameters);
+        $items = $statement->fetchAll();
+        foreach ($items as &$item) {
+            $item['application_data'] = json_decode(
+                (string) $item['application_data'],
+                true
+            ) ?: [];
+
+            $documents = db()->prepare(
+                'SELECT id, title, document_category, file_type, created_at
+                 FROM documents
+                 WHERE application_id = ?
+                 ORDER BY created_at DESC'
+            );
+            $documents->execute([(int) $item['id']]);
+            $item['documents'] = $documents->fetchAll();
+        }
+        unset($item);
+
+        json_response(['items' => $items]);
+    }
+
+    public function reviewVerification(string $id): void
+    {
+        AdminMiddleware::check();
+        if (!ctype_digit($id) || (int) $id < 1) {
+            json_response(['error' => 'Application not found'], 404);
+        }
+
+        $input = json_decode(file_get_contents('php://input'), true);
+        $status = $input['status'] ?? null;
+        $reason = trim((string) ($input['rejection_reason'] ?? ''));
+        if (!is_string($status) ||
+            !in_array($status, ['APPROVED', 'REJECTED'], true)) {
+            json_response(['error' => 'Choose APPROVED or REJECTED'], 422);
+        }
+        if ($status === 'REJECTED' && $reason === '') {
+            json_response(['error' => 'A rejection reason is required'], 422);
+        }
+
+        $pdo = db();
+        $application = $pdo->prepare(
+            'SELECT user_id, role FROM verification_applications
+             WHERE id = ? AND status = ?
+             LIMIT 1'
+        );
+        $application->execute([(int) $id, 'PENDING']);
+        $record = $application->fetch();
+        if ($record === null) {
+            json_response(['error' => 'Pending application not found'], 404);
+        }
+
+        try {
+            $pdo->beginTransaction();
+            $reviewedBy = (int) AuthMiddleware::userId();
+            $updateApplication = $pdo->prepare(
+                'UPDATE verification_applications
+                 SET status = ?, rejection_reason = ?, reviewed_at = ?,
+                     reviewed_by = ?
+                 WHERE id = ?'
+            );
+            $updateApplication->execute([
+                $status,
+                $status === 'REJECTED' ? $reason : null,
+                gmdate('Y-m-d H:i:s'),
+                $reviewedBy,
+                (int) $id,
+            ]);
+
+            $updateUser = $pdo->prepare(
+                'UPDATE users
+                 SET verification_status = ?,
+                     verification_reviewed_at = ?,
+                     verification_rejection_reason = ?
+                 WHERE id = ?'
+            );
+            $updateUser->execute([
+                $status,
+                gmdate('Y-m-d H:i:s'),
+                $status === 'REJECTED' ? $reason : null,
+                (int) $record['user_id'],
+            ]);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('Verification review failed: ' . $error->getMessage());
+            json_response(['error' => 'Unable to review application'], 500);
+        }
+
+        $title = $status === 'APPROVED'
+            ? 'Verification application approved'
+            : 'Verification application rejected';
+        $body = $status === 'APPROVED'
+            ? 'Your verification application was approved.'
+            : 'Your verification application was rejected: ' . $reason;
+        (new NotificationService())->notify(
+            (int) $record['user_id'],
+            $title,
+            $body,
+            'verification_' . strtolower($status),
+            'verification_application',
+            (int) $id,
+            '/pages/' . $record['role'] . '/verification.html'
+        );
+
+        json_response([
+            'message' => 'Application ' . strtolower($status) . ' successfully.',
+            'status' => $status,
+        ]);
     }
 
     /**

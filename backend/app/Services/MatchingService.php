@@ -424,6 +424,7 @@ class MatchingService
                 ON u.id = s.user_id
                 AND u.role = \'startup\'
                 AND u.status = \'active\'
+                AND u.verification_status = \'APPROVED\'
             LEFT JOIN industries ON industries.id = s.industry_id';
     }
 
@@ -462,7 +463,8 @@ class MatchingService
             INNER JOIN users u
                 ON u.id = i.user_id
                 AND u.role = \'investor\'
-                AND u.status = \'active\'';
+                AND u.status = \'active\'
+                AND u.verification_status = \'APPROVED\'';
     }
 
     private function industryCompatibility(

@@ -12,14 +12,14 @@ class InvestorController
 {
     public function index(): void
     {
-        AuthMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         json_response(['items' => (new Investor())->all()]);
     }
 
     public function show(string $id): void
     {
-        AuthMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         if (!ctype_digit($id) || (int) $id < 1) {
             json_response(['error' => 'Investor not found'], 404);
@@ -229,6 +229,7 @@ class InvestorController
     public function dashboard(): void
     {
         InvestorMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         try {
             (new MatchingService())->refreshForInvestorUser(
@@ -247,6 +248,7 @@ class InvestorController
     public function investments(): void
     {
         InvestorMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         json_response([
             'items' => (new Investor())->investmentsForUser(
@@ -258,6 +260,7 @@ class InvestorController
     public function matches(): void
     {
         InvestorMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         json_response([
             'items' => (new MatchEntity())->forInvestor(
@@ -269,6 +272,7 @@ class InvestorController
     public function fundingRequests(): void
     {
         InvestorMiddleware::check();
+        AuthMiddleware::requireApproved();
         json_response([
             'items' => (new FundingRequest())->openRequests(),
         ]);
@@ -277,6 +281,7 @@ class InvestorController
     public function createInvestment(): void
     {
         InvestorMiddleware::check();
+        AuthMiddleware::requireApproved();
         $profile = (new Investor())->findByUserId(
             (int) AuthMiddleware::userId()
         );

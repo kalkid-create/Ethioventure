@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Startup Verification | Ethio Venture</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/verification.css">
+</head>
+<body data-verification-role="startup">
+<main class="verification-page">
+    <div class="verification-shell">
+        <header class="verification-header">
+            <h1>Complete startup verification</h1>
+            <p>Save progress anytime. Submit your pitch deck and application for administrator review.</p>
+            <span class="verification-status" data-verification-status>INCOMPLETE</span>
+            <div data-verification-message></div>
+        </header>
+        <section class="verification-card">
+            <form data-verification-form>
+                <div class="verification-grid">
+                    <div class="verification-field"><label for="business_name">Startup/business name</label><input id="business_name" name="business_name" required></div>
+                    <div class="verification-field"><label for="industry">Industry</label><input id="industry" name="industry" required></div>
+                    <div class="verification-field full"><label for="business_description">Business description</label><textarea id="business_description" name="business_description" required></textarea></div>
+                    <div class="verification-field"><label for="business_location">Business location</label><input id="business_location" name="business_location" required></div>
+                    <div class="verification-field"><label for="founding_date">Founding date</label><input id="founding_date" name="founding_date" type="date" required></div>
+                    <div class="verification-field"><label for="funding_stage">Funding stage</label><input id="funding_stage" name="funding_stage" required></div>
+                    <div class="verification-field"><label for="funding_needed">Amount of funding needed</label><input id="funding_needed" name="funding_needed" type="number" min="0" step="0.01" required></div>
+                    <div class="verification-field full"><label for="business_history">Business experience and history</label><textarea id="business_history" name="business_history" required></textarea></div>
+                    <div class="verification-field"><label for="founder_name">Founder name</label><input id="founder_name" name="founder_name" required></div>
+                    <div class="verification-field"><label for="founder_experience">Founder experience</label><textarea id="founder_experience" name="founder_experience" required></textarea></div>
+                    <div class="verification-field full"><label for="team_information">Team members and experience</label><textarea id="team_information" name="team_information"></textarea></div>
+                    <div class="verification-field full"><label for="business_model">Business model</label><textarea id="business_model" name="business_model" required></textarea></div>
+                    <div class="verification-field full"><label for="additional_information">Additional profile information</label><textarea id="additional_information" name="additional_information"></textarea></div>
+                    <div class="verification-field full"><label for="pitch_deck">Pitch deck (required)</label><input id="pitch_deck" name="pitch_deck" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx"></div>
+                    <div class="verification-field full"><label for="supporting_documents">Supporting documents</label><input id="supporting_documents" name="supporting_documents" type="file" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx"></div>
+                </div>
+                <div class="verification-actions">
+                    <button type="button" class="btn btn-outline" data-save-draft>Save progress</button>
+                    <button type="submit" class="btn btn-primary">Submit for review</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/verification.js"></script>
+</body>
+</html>

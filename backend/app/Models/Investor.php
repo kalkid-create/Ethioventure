@@ -202,7 +202,9 @@ class Investor
     public function all(): array
     {
         $rows = db()->query(
-            self::PROFILE_SELECT . ' ORDER BY i.id DESC'
+            self::PROFILE_SELECT
+            . " WHERE u.verification_status = 'APPROVED'"
+            . ' ORDER BY i.id DESC'
         )->fetchAll();
 
         return array_map([$this, 'publicProfile'], $rows);
@@ -211,7 +213,8 @@ class Investor
     public function findById(string $id): ?array
     {
         $statement = db()->prepare(
-            self::PROFILE_SELECT . ' WHERE i.id = ? LIMIT 1'
+            self::PROFILE_SELECT
+            . " WHERE i.id = ? AND u.verification_status = 'APPROVED' LIMIT 1"
         );
         $statement->execute([$id]);
         $profile = $statement->fetch();

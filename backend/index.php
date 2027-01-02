@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/Helpers/functions.php';
+require_once __DIR__ . '/config/database.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
@@ -34,8 +35,19 @@ require_once __DIR__ . '/app/Helpers/security.php';
 
 // Response headers
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: http://localhost');
-header('Access-Control-Allow-Credentials: true');
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$configuredOrigin = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+$originHost = parse_url($origin, PHP_URL_HOST);
+$isLocalOrigin = in_array($originHost, ['localhost', '127.0.0.1'], true);
+$isConfiguredOrigin = $origin !== '' && rtrim($origin, '/') === $configuredOrigin;
+
+if ($isConfiguredOrigin || $isLocalOrigin) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Credentials: true');
+    header('Access-Control-Allow-Headers: Accept, Authorization, Content-Type, X-CSRF-Token');
+    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -48,6 +60,7 @@ $routes = [];
 $routeFiles = [
     __DIR__ . '/routes/web.php',
     __DIR__ . '/routes/auth.php',
+    __DIR__ . '/routes/verification.php',
     __DIR__ . '/routes/startup.php',
     __DIR__ . '/routes/investor.php',
     __DIR__ . '/routes/matching.php',

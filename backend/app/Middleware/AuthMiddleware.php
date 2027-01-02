@@ -89,4 +89,22 @@ class AuthMiddleware
             json_response(['error' => 'Forbidden'], 403);
         }
     }
+
+    public static function requireApproved(): void
+    {
+        self::check();
+
+        $statement = db()->prepare(
+            'SELECT verification_status FROM users WHERE id = ? LIMIT 1'
+        );
+        $statement->execute([self::userId()]);
+        $status = $statement->fetchColumn();
+
+        if ($status !== 'APPROVED') {
+            json_response([
+                'error' => 'Your verification application must be approved before using this feature.',
+                'verification_status' => $status ?: 'INCOMPLETE',
+            ], 403);
+        }
+    }
 }

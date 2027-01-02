@@ -41,19 +41,22 @@ class Startup
             s.logo_path
         FROM startups s
         LEFT JOIN industries i ON i.id = s.industry_id
+        LEFT JOIN users u ON u.id = s.user_id
     ';
 
     public function all(): array
     {
         return db()->query(
-            self::PROFILE_SELECT . ' ORDER BY s.id DESC'
+            self::PROFILE_SELECT
+            . " WHERE u.verification_status = 'APPROVED'"
+            . ' ORDER BY s.id DESC'
         )->fetchAll();
     }
 
     public function search(array $filters): array
     {
         $sql = self::PROFILE_SELECT;
-        $conditions = [];
+        $conditions = ["u.verification_status = 'APPROVED'"];
         $values = [];
 
         if ($filters['search'] !== '') {
@@ -88,7 +91,8 @@ class Startup
     public function findById(string $id): ?array
     {
         $statement = db()->prepare(
-            self::PROFILE_SELECT . ' WHERE s.id = ? LIMIT 1'
+            self::PROFILE_SELECT
+            . " WHERE s.id = ? AND u.verification_status = 'APPROVED' LIMIT 1"
         );
         $statement->execute([$id]);
         $profile = $statement->fetch();

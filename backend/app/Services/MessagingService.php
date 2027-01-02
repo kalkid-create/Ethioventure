@@ -54,6 +54,18 @@ class MessagingService
         int $senderId,
         string $body
     ): array {
+        $sender = db()->prepare(
+            'SELECT role, verification_status FROM users
+             WHERE id = ? LIMIT 1'
+        );
+        $sender->execute([$senderId]);
+        $senderRecord = $sender->fetch();
+        if (!$senderRecord ||
+            !in_array($senderRecord['role'], ['startup', 'investor'], true) ||
+            $senderRecord['verification_status'] !== 'APPROVED') {
+            throw new RuntimeException('Only approved users can send messages.');
+        }
+
         // Verify the conversation before sending.
         $conversation = $this->getConversation(
             $conversationId,

@@ -14,6 +14,7 @@ class MessageController
     private function currentUserId(): int
     {
         AuthMiddleware::check();
+        AuthMiddleware::requireApproved();
 
         return (int) AuthMiddleware::userId();
     }

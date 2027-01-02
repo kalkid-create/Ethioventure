@@ -37,7 +37,9 @@ class User
     public function getAllForAdmin(): array
     {
         $stmt = db()->query(
-            'SELECT id, name, email, role, status, created_at
+            'SELECT id, name, email, role, status, verification_status,
+                    verification_submitted_at, verification_reviewed_at,
+                    verification_rejection_reason, created_at
              FROM users
              ORDER BY created_at DESC'
         );
@@ -77,16 +79,20 @@ class User
                 SUM(CASE WHEN role = 'investor'
                     THEN 1 ELSE 0 END) AS total_investors,
 
-                SUM(CASE WHEN role = 'startup' AND status = 'active'
+                SUM(CASE WHEN role = 'startup'
+                    AND verification_status = 'APPROVED'
                     THEN 1 ELSE 0 END) AS verified_startups,
 
-                SUM(CASE WHEN role = 'startup' AND status = 'pending'
+                SUM(CASE WHEN role = 'startup'
+                    AND verification_status = 'PENDING'
                     THEN 1 ELSE 0 END) AS pending_startups,
 
-                SUM(CASE WHEN role = 'investor' AND status = 'active'
+                SUM(CASE WHEN role = 'investor'
+                    AND verification_status = 'APPROVED'
                     THEN 1 ELSE 0 END) AS verified_investors,
 
-                SUM(CASE WHEN role = 'investor' AND status = 'pending'
+                SUM(CASE WHEN role = 'investor'
+                    AND verification_status = 'PENDING'
                     THEN 1 ELSE 0 END) AS pending_investors
 
              FROM users"
